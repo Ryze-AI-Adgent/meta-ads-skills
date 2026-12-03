@@ -1,0 +1,7 @@
+Ad set name,Campaign name,Included audiences,Excluded audiences,Lookalike source and size,Detailed targeting,Age,Gender,Locations,Optimisation event,Advantage+ audience
+LAL 1% purchasers,Prospecting - Lookalikes,"Lookalike (DE, 1%) - Customer list - all buyers",Customer list - all buyers,Customer list - all buyers; Germany; 1%,none,18-65+,All,Germany,Purchase,Off
+LAL 3% purchasers,Prospecting - Lookalikes,"Lookalike (DE, 3%) - Customer list - all buyers",Customer list - all buyers,Customer list - all buyers; Germany; 3%,none,18-65+,All,Germany,Purchase,Off
+Broad - Advantage+ audience,Prospecting - Advantage+,none,Customer list - all buyers,none,none,18-65+,All,Germany,Purchase,On
+Interests - Yoga,Prospecting - Interests,none,Customer list - all buyers,none,Yoga; Vinyasa yoga; Meditation,25-44,Women,Germany,Purchase,Off
+Interests - Pilates,Prospecting - Interests,none,Customer list - all buyers,none,Pilates; Yoga; Barre (exercise),25-44,Women,Germany,Purchase,Off
+Site visitors 30d,Retargeting,Site visitors 30d,none,none,none,18-65+,All,Germany,Purchase,Off

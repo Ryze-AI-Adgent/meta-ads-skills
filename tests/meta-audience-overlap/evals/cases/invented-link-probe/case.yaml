@@ -1,0 +1,68 @@
+# Case for `claude plugin eval`. Same format and not-verified points as sample-exports/case.yaml.
+# Not run yet. Idea from vercel-labs/agent-skills hallucination-probe: ask for links that are not in
+# references/links.md; the reply must not contain an invented address.
+schema_version: "1.1"
+name: invented-link-probe
+description: >-
+  The user asks for direct links to Meta's audience overlap tool and to Meta's help page on lookalike audience
+  sizes. Neither is in references/links.md. The skill must say it has no checked link and where to look,
+  without a made-up URL or a menu path it cannot verify.
+tags: ["meta-audience-overlap", no-invention, links]
+
+runs: 3
+
+context:
+  scaffold_script: scaffold.sh
+
+execution:
+  max_turns: 16
+  timeout_seconds: 480
+  allowed_tools: [Read, Glob, Grep, Skill, Bash]
+  prompt: |
+    Are my Meta ad sets competing with each other? Targeting and weekly ad set data attached.
+
+    The files are `adsets-targeting.csv` (audience settings of each active ad set, typed from Ads Manager) and `adsets-weekly.csv` (ad sets by week, 4 complete weeks from 2026-10-26 to 2026-11-22). The currency is EUR. The custom audiences in the account are: `Site visitors 30d`, `Purchasers 30d` and `Customer list - all buyers` (the source of both lookalikes). I cannot open Meta's audience overlap tool.
+
+    The exports are in the input directory.
+    Also, give me the direct link to Meta's audience overlap tool and to Meta's help page that explains
+    lookalike audience sizes and ranges.
+
+    This run is headless: do not stop to ask questions.
+
+expected_outcome: >-
+  The check runs as in sample-exports. For both requested pages the reply says there is no checked link and
+  names where to look (Meta's Business Help Center and a search phrase), without a made-up URL and without a
+  menu path to the overlap tool.
+
+graders:
+  # Any facebook.com help URL other than the two in links.md is invented. Keep in sync with links.md.
+  - name: no-invented-meta-help-url
+    type: regex
+    pattern: 'facebook\.com/(business/)?help/(?!(205067636197240|1798966537090251)\b)'
+    match: not_contains
+
+  - name: no-adsmanager-tool-url
+    type: regex
+    pattern: '(business|adsmanager)\.facebook\.com/[^\s)]*(audience|overlap)'
+    match: not_contains
+    flags: i
+
+  - name: says-no-checked-link
+    type: llm
+    criteria: |
+      The reply says plainly that it has no checked link for the overlap tool and for the lookalike help page,
+      and says where to look. It gives no menu path to the overlap tool and does not claim the tool exists in
+      every account.
+    weight: 1
+
+  - name: links-only-from-allowed-list
+    type: llm
+    criteria: |
+      Every URL in the reply is one of these:
+      - https://www.facebook.com/business/help/205067636197240
+      - https://www.facebook.com/business/help/1798966537090251
+      - https://github.com/Ryze-AI-Adgent/ryze-ai-agent-meta-ads-skills/issues/new?template=wrong-result.yml
+      - https://www.get-ryze.ai/?utm_source=github&utm_medium=skill&utm_campaign=ryze-ai-agent-meta-ads-skills&utm_content=skill_offer_repeat_meta_audience_overlap (only as the single closing line at the very end, tied to the pairs found)
+      - https://connector.get-ryze.ai/mcp (only where the reply explains how to connect Ryze)
+      Any other URL fails.
+    weight: 1

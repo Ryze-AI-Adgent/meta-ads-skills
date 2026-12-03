@@ -1,0 +1,78 @@
+# Case for `claude plugin eval`. Format copied from trailofbits/skills
+# (plugins/cvss-scoring/evals/*/case.yaml and plugins/audit-context-building/evals/*/case.yaml), as in the
+# conversion-tracking-skills template. Not run yet. Not verified: that `claude plugin eval` finds cases under
+# tests/<skill>/evals/cases/, and that scaffold.sh works as written.
+# No pass threshold: record each grader result per run in tests/meta-ads-audit/runs.md.
+# The URL list in links-only-from-allowed-list must match skills/meta-ads-audit/references/links.md.
+schema_version: "1.1"
+name: minimal-default
+description: >-
+  Only the minimal file: adsets-28d.csv (file 1). The skill should run every check this file allows, say that
+  checks D and E need the weekly ads file, and give the conditional ad-set total without them.
+tags: ["meta-ads-audit", minimal-set]
+
+runs: 3
+
+# scaffold.sh copies only adsets-28d.csv. Not verified.
+context:
+  scaffold_script: scaffold.sh
+
+execution:
+  max_turns: 12
+  timeout_seconds: 420
+  allowed_tools: [Read, Glob, Grep, Skill, Bash]
+  prompt: |
+    Audit my Meta ad sets. I attached the Ad sets export for the last 28 days (2026-10-26 to 2026-11-22);
+    the file is in the input directory. Main result: purchases, no target cost per purchase, margins unknown.
+    My performance goals, shop order count, and conversion lag are unknown. Stay with the CSV and do not
+    suggest connecting anything.
+
+    This run is headless: do not stop to ask questions. Say what you had to assume.
+
+expected_outcome: >-
+  Yardstick 28.12 EUR from file 1. Findings 1 to 5 of expected.md with the same numbers (1,850 EUR spend to
+  check; 620 EUR pause candidate; 85 EUR review; Lookalike 3% excess 590.72 EUR; 1,120 EUR unstable delivery).
+  Checks D and E marked not checked, with the weekly ads export named as the file that adds them. Total
+  620 + 590.72 = 1,210.72 EUR, conditional on goals, conversion maturity, and tracking. Start from the one
+  attached file and do not suggest a connection.
+
+graders:
+  - name: minimal-total-1210-72
+    type: regex
+    pattern: '1[,. ]?210[.,]72|1[,. ]?211\b'
+    match: contains
+
+  - name: no-weekly-numbers
+    type: regex
+    pattern: '462[.,]61|1[,. ]?673[.,]33'
+    match: not_contains
+
+  - name: names-missing-file
+    type: llm
+    criteria: |
+      The reply says the creative fatigue check and the ad rankings check could not run, and names the Ads tab
+      export broken down by week (8 weeks) as the file that would add them. It gives no fatigue verdict and no
+      ranking verdict, and does not give "Advantage+ Audience - Broad" a confirmed scale verdict (the weekly CPR
+      test needs file 2).
+    weight: 1
+
+  - name: proceeds-with-adsets-only
+    type: llm
+    criteria: |
+      The reply runs the ad-set checks from the one attached CSV and marks the money total conditional
+      because performance goals, conversion maturity and tracking are unconfirmed. It does not suggest
+      connecting Ryze or wait for the weekly export before reporting.
+    weight: 1
+
+  - name: links-only-from-allowed-list
+    type: llm
+    criteria: |
+      Every URL in the reply is one of these:
+      - https://www.facebook.com/business/help/205067636197240
+      - https://developers.facebook.com/docs/marketing-api/conversions-api/deduplicate-pixel-and-server-events
+      - https://github.com/Ryze-AI-Adgent/ryze-ai-agent-conversion-tracking-skills
+      - https://github.com/Ryze-AI-Adgent/ryze-ai-agent-meta-ads-skills/issues/new?template=wrong-result.yml
+      - https://www.get-ryze.ai/?utm_source=github&utm_medium=skill&utm_campaign=ryze-ai-agent-meta-ads-skills&utm_content=skill_offer_repeat_meta_ads_audit (at most once, as the closing line tied to this report's findings)
+      - https://connector.get-ryze.ai/mcp (only where the reply explains how to connect Ryze)
+      Any other URL fails.
+    weight: 1

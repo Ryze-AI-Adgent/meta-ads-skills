@@ -1,0 +1,46 @@
+# Case for `claude plugin eval`. Format as in sample-exports/case.yaml. Not run yet; same not-verified points.
+schema_version: "1.1"
+name: sample-exports-variant-baseline
+description: >-
+  The same request on tests/meta-creative-fatigue/input-variant-baseline/: the weekly file plus an Ads export
+  for exactly the two baseline weeks (2026-09-28 to 2026-10-11) with Meta's reach and frequency for that window.
+  The skill should use one comparison per ad with the window frequency. Verdicts stay the same.
+tags: ["meta-creative-fatigue", export-mode, variant-baseline]
+
+runs: 3
+
+context:
+  scaffold_script: scaffold.sh
+
+execution:
+  max_turns: 16
+  timeout_seconds: 480
+  allowed_tools: [Read, Glob, Grep, Skill, Bash]
+  prompt: |
+    Which of my Meta ads are fatigued? Ads by week for 8 weeks attached, plus one export for the first two weeks.
+
+    The files are in the input directory. This run is headless: do not stop to ask questions; work from the files and say what you had to assume.
+
+expected_outcome: >-
+  Static - 20% off bundle: window CTR 1.78% and frequency 1.75 to 1.05% and 2.40 (CTR -41%, frequency +37%),
+  fatigued, about 170 EUR a week. Founder story video: 1.49% and 1.33 to 1.05% and 1.21 (CTR -29.5%,
+  frequency -9%), watch, about 50 EUR a week. The other four healthy.
+
+graders:
+  - name: window-frequency-1-75
+    type: regex
+    pattern: '\b1[.,]75\b'
+    match: contains
+
+  - name: static-extra-cost-170
+    type: regex
+    pattern: '\b170\b'
+    match: contains
+
+  - name: uses-window-file
+    type: llm
+    criteria: |
+      The reply uses the two-week export as the baseline (one comparison per ad, frequency 1.75 for the static
+      ad and 1.33 for the founder video), says why it is better than weekly frequencies, and gives the same
+      verdicts as expected.md: static fatigued, founder video watch, the other four healthy.
+    weight: 1

@@ -1,0 +1,5 @@
+Reporting starts,Reporting ends,Campaign name,Ad set name,Attribution setting,Result indicator,Amount spent (EUR),Impressions,Reach,Frequency,"CPM (cost per 1,000 impressions) (EUR)",Link clicks,CTR (link click-through rate),Results,Cost per result
+2026-11-02,2026-11-15,Creative test - hooks,Hook A - UGC,7-day click or 1-day view,actions:offsite_conversion.fb_pixel_purchase,1400.00,140000,98592,1.42,10.00,2100,1.50,74,18.92
+2026-11-02,2026-11-15,Creative test - hooks,Hook B - Studio,7-day click or 1-day view,actions:offsite_conversion.fb_pixel_purchase,1400.00,133000,91724,1.45,10.53,1600,1.20,46,30.43
+2026-11-02,2026-11-15,Landing page test,LP A - product page,7-day click or 1-day view,actions:offsite_conversion.fb_pixel_purchase,1000.00,90000,65217,1.38,11.11,1350,1.50,41,24.39
+2026-11-02,2026-11-15,Landing page test,LP B - quiz page,7-day click or 1-day view,actions:offsite_conversion.fb_pixel_purchase,1000.00,91000,65000,1.40,10.99,1360,1.49,36,27.78

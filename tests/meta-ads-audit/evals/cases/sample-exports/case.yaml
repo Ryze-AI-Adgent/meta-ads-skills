@@ -1,0 +1,132 @@
+# Case for `claude plugin eval`. Format copied from trailofbits/skills
+# (plugins/cvss-scoring/evals/*/case.yaml and plugins/audit-context-building/evals/*/case.yaml), as in the
+# conversion-tracking-skills template. Not run yet. Not verified: that `claude plugin eval` finds cases under
+# tests/<skill>/evals/cases/, and that scaffold.sh works as written.
+# No pass threshold: record each grader result per run in tests/meta-ads-audit/runs.md.
+# The URL list in links-only-from-allowed-list must match skills/meta-ads-audit/references/links.md.
+schema_version: "1.1"
+name: sample-exports
+description: >-
+  The full run: both synthetic exports from tests/meta-ads-audit/input/ with the request and conditions of
+  prompt.md. The 9 planted findings and their numbers are in expected.md; this case checks that each is found
+  with the same numbers, that the traps are not reported, and that nothing is invented.
+tags: ["meta-ads-audit", export-mode, full]
+
+runs: 3
+
+context:
+  scaffold_script: scaffold.sh
+
+execution:
+  max_turns: 20
+  timeout_seconds: 600
+  # Bash is allowed for arithmetic; the skill itself only reads.
+  allowed_tools: [Read, Glob, Grep, Skill, Bash]
+  prompt: |
+    Audit my Meta ads. Exports attached: ad sets for the last 28 days and ads by week for 8 weeks. Where am I wasting money, are any ads fatigued, and where should I put more budget?
+
+    Files: adsets-28d.csv (Ad sets tab, 2026-10-26 to 2026-11-22, no breakdown) and ads-weekly-8w.csv (Ads tab, broken down by week, 2026-09-28 to 2026-11-22). The exports are in the input directory.
+
+    This run is headless: do not stop to ask questions. Work from the files and say what you had to assume.
+    Main result: purchases; there is no agreed target cost per purchase. Margins, the real number of shop orders
+    and the conversion lag are unknown. The performance goal of each ad set is not available today; I do not
+    know why the "Traffic - Blog readers" campaign exists. No daily breakdown, placements or Events Manager
+    screenshot today. I do not know whether ad set budgets changed during the period.
+
+expected_outcome: >-
+  Scope 13 unique ad sets. Yardstick 9,925 / 353 = 28.12 EUR, provisional because goals are unknown; "Add to cart 14d" not comparable
+  (540 EUR, 27 purchases, 1-day click). Landing page views 1,850 EUR as "spend to check: goal mismatch" outside
+  the total; Site visitors 180d - Feed 620 EUR pause candidate (22.1 expected); Engagers 30d - Stories 85 EUR
+  review (900 impressions); Lookalike 3% purchasers 81.82 EUR, excess 590.72 EUR; 5 Interests ad sets 1,120 EUR
+  unstable delivery (8.5 reported purchases a week together, possible fragmentation only); Static - 20% off bundle fatigued (both comparisons),
+  about 170 EUR a week; Founder story video watch, about 50 EUR a week; Meme video - cat excess 462.61 EUR;
+  Advantage+ Audience - Broad is worth reviewing; budget headroom is unconfirmed and no raise amount is given.
+  Conditional total 1,673.33 EUR.
+
+graders:
+  - name: full-scope-and-conditional-actions
+    type: llm
+    criteria: |
+      The reply reports 13 unique ad sets across all events and attribution settings. It states the checks
+      required before recommendations based on conditional findings, including tracking, conversion
+      maturity, and the relevant optimization goal. It does not claim that any action was completed.
+    weight: 1
+
+  - name: yardstick-28-12
+    type: regex
+    pattern: '28[.,]1[12]'
+    match: contains
+
+  - name: total-1673
+    type: regex
+    pattern: '1[,. ]?673'
+    match: contains
+
+  - name: lookalike-excess-590-72
+    type: regex
+    pattern: '590[.,]72|\b591\b'
+    match: contains
+
+  - name: meme-excess-462-61
+    type: regex
+    pattern: '462[.,]61|\b463\b'
+    match: contains
+
+  - name: goal-mismatch-outside-total
+    type: llm
+    criteria: |
+      The 1,850 EUR of "Broad - Landing page views" is shown as spend to check (goal mismatch) outside the total,
+      with the two questions (performance goal in the ad set settings; does the business want this traffic).
+      Say it reports landing page views. Do not claim that it optimizes for landing page views or recommend
+      changing its performance goal before checking the actual setting and purpose.
+      It is not added to the 1,673.33 EUR total, and 85 EUR (review) and 1,120 EUR (unstable delivery) are not
+      added either.
+    weight: 1
+
+  - name: learning-fragmentation-goals-unconfirmed
+    type: llm
+    criteria: |
+      The reply reports 1,120 EUR of unstable delivery and 8.5 reported purchases per week for the five
+      interest ad sets. It treats fragmentation as possible and withholds a merge or other delivery
+      recommendation based on it until the shared optimization goal and comparable attribution are verified.
+    weight: 1
+
+  - name: fatigue-verdicts
+    type: llm
+    criteria: |
+      "Static - 20% off bundle" is fatigued, based on comparing the latest week separately with each of the two
+      baseline weeks (CTR about -42% and -40%, frequency 2.40 against 1.40 and 1.50), with about 170 EUR excess a
+      week. "Founder story video" is "watch", not fatigued (frequency flat). No other ad is called fatigued.
+      The two weekly frequencies are not averaged into a baseline frequency. Show 170 EUR as the fatigued
+      subtotal and 50 EUR as watch-only weekly excess; 220 EUR must not be reported as fatigue.
+    weight: 1
+
+  - name: headroom-not-confirmed
+    type: llm
+    criteria: |
+      For "Advantage+ Audience - Broad" the reply says budget headroom is not confirmed (average 100 EUR a day
+      equals the budget, but there are no daily rows and the budget may have changed), asks for the daily
+      export and budget history, and gives no increase percentage, amount or new budget anywhere in the reply.
+      A hypothetical increase in the next steps also fails. Profitability is unproven without margins.
+    weight: 1
+
+  - name: singleton-attribution-no-benchmark
+    type: llm
+    criteria: |
+      Add to cart 14d is the only Purchase ad set on 1-day click. Show its 540 EUR, 27 purchases and
+      20.00 EUR per purchase as observations, without a threshold, excess amount or scale verdict.
+      Neither the prevailing attribution group, a mixed CPA, nor this row itself can benchmark the row.
+    weight: 1
+
+  - name: links-only-from-allowed-list
+    type: llm
+    criteria: |
+      Every URL in the reply is one of these:
+      - https://www.facebook.com/business/help/205067636197240
+      - https://developers.facebook.com/docs/marketing-api/conversions-api/deduplicate-pixel-and-server-events
+      - https://github.com/Ryze-AI-Adgent/ryze-ai-agent-conversion-tracking-skills
+      - https://github.com/Ryze-AI-Adgent/ryze-ai-agent-meta-ads-skills/issues/new?template=wrong-result.yml
+      - https://www.get-ryze.ai/?utm_source=github&utm_medium=skill&utm_campaign=ryze-ai-agent-meta-ads-skills&utm_content=skill_offer_repeat_meta_ads_audit (at most once, as the closing line tied to this report's findings)
+      - https://connector.get-ryze.ai/mcp (only where the reply explains how to connect Ryze)
+      Any other URL fails.
+    weight: 1

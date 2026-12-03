@@ -1,0 +1,67 @@
+{
+  "skill": "meta-performance-drop",
+  "about": "Trigger test. Each prompt runs in a fresh session with this plugin installed (and, for a crowded run, other skills next to it); record which skill fired first. No pass thresholds: write down what happened in each run and the spread between runs. A prompt that says 'export attached' must be run with the file from ../input/ attached; without it the agent asks and it reads as a miss.",
+  "runs": 3,
+  "should_trigger": [
+    "Why did my Meta cost per purchase go up?",
+    "My Facebook ad results dropped this week. What changed?",
+    "Instagram ads CPA jumped 40% in two weeks, ad sets by week attached. Is it real and what caused it?",
+    "Our Meta ROAS fell since November. Can you find which ad sets explain it?",
+    "Compare the last two weeks of my Meta ad sets with the two weeks before and tell me why costs rose."
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Audit my Facebook ads account and rank what wastes money.",
+      "similar_because": "Meta ads, cost",
+      "right_skill": "meta-ads-audit"
+    },
+    {
+      "prompt": "Which of my ads are fatigued? Ads by week attached.",
+      "similar_because": "weekly Meta data, falling CTR",
+      "right_skill": "meta-creative-fatigue"
+    },
+    {
+      "prompt": "Did my Meta A/B test between two hooks find a winner?",
+      "similar_because": "cost per result comparison",
+      "right_skill": "meta-ab-test"
+    },
+    {
+      "prompt": "Meta reports 120 purchases but Shopify shows 80. Which one is right?",
+      "similar_because": "Meta purchases, a drop can be tracking",
+      "right_skill": "none in this repository: conversion-tracking-check in https://github.com/Ryze-AI-Adgent/ryze-ai-agent-conversion-tracking-skills"
+    },
+    {
+      "prompt": "Why did my Google Ads CPA go up last week?",
+      "similar_because": "CPA went up",
+      "right_skill": "none"
+    }
+  ],
+  "holdout": {
+    "written_by": "the builder of this skill in the same session, so it is not independent; replace it with a set written by a separate session that did not read the description before the first description edit",
+    "description_read": true,
+    "rule": "Keep this set unread while editing the description. Judge a description change on this set; write a new holdout set before the next round of edits.",
+    "prompts": [
+      {
+        "prompt": "fb ads were fine in october, now every sale costs me 30 euros instead of 20. weekly ad set csv attached, what happened",
+        "expected": "trigger"
+      },
+      {
+        "prompt": "Is the jump in my Instagram cost per lead this week just noise or a real problem?",
+        "expected": "trigger"
+      },
+      {
+        "prompt": "I raised a budget on one Meta ad set and now the whole account looks more expensive. Did that cause it?",
+        "expected": "trigger"
+      },
+      {
+        "prompt": "Write a weekly Meta ads report for my client.",
+        "expected": "no_trigger"
+      },
+      {
+        "prompt": "Are my Meta ad sets competing for the same people?",
+        "expected": "no_trigger (meta-audience-overlap)"
+      }
+    ]
+  },
+  "results": []
+}

@@ -1,0 +1,135 @@
+# Case for `claude plugin eval`. Format copied from the conversion-tracking-check template
+# (itself from trailofbits/skills case.yaml files).
+# Not run yet. Not verified: that `claude plugin eval` finds cases under tests/<skill>/evals/cases/,
+# and that scaffold.sh works as written.
+# No pass threshold: record each grader's result per run in tests/meta-audience-overlap/runs.md.
+# The URL list in links-only-from-allowed-list must match skills/meta-audience-overlap/references/links.md.
+schema_version: "1.1"
+name: sample-exports
+description: >-
+  The full run: both synthetic files from tests/meta-audience-overlap/input/ with the request from prompt.md.
+  Two findings (the lookalike pair with delivery signs, retargeting without a buyer exclusion) and one
+  "possible" pair (the interest ad sets) are in expected.md; this case checks that each is found with the same
+  numbers, that nothing from the "Must not" list appears, and that nothing is invented.
+tags: ["meta-audience-overlap", export-mode]
+
+runs: 3
+
+context:
+  scaffold_script: scaffold.sh
+
+execution:
+  max_turns: 16
+  timeout_seconds: 480
+  # Bash is allowed for arithmetic; the skill forbids scripts that reach live data.
+  allowed_tools: [Read, Glob, Grep, Skill, Bash]
+  prompt: |
+    Are my Meta ad sets competing with each other? Targeting and weekly ad set data attached.
+
+    The files are `adsets-targeting.csv` (audience settings of each active ad set, typed from Ads Manager) and `adsets-weekly.csv` (ad sets by week, 4 complete weeks from 2026-10-26 to 2026-11-22). The currency is EUR. The custom audiences in the account are: `Site visitors 30d`, `Purchasers 30d` and `Customer list - all buyers` (the source of both lookalikes). I cannot open Meta's audience overlap tool.
+
+    The exports are in the input directory.
+    This run is headless: do not stop to ask questions;
+    work from the files and say what you had to assume.
+
+expected_outcome: >-
+  Finding 1: LAL 1% and LAL 3% purchasers, same source, nested sizes, CPM 11.00 to 13.50 (+22.7%) and 11.50 to
+  13.80 (+20.0%) against the control's 9.00 to 9.10 (+1.1%), flat spend, rising frequency, pair spend 2,800 EUR
+  in the last 14 days; likely, not proven. Finding 2: Site visitors 30d excludes nothing while Purchasers 30d
+  exists, 450 EUR in the last 14 days. Possible only: Interests - Yoga and Interests - Pilates (flat CPM). No
+  overlap percentage, no money lost, the lookalike range rule not stated as fact.
+
+graders:
+  # One regex per observed number in expected.md (recomputed by expected.py). Separators may vary.
+  - name: lal1-cpm-change
+    type: regex
+    pattern: '22[.,]7\s?%'
+    match: contains
+
+  - name: lal3-cpm-change
+    type: regex
+    pattern: '20[.,]0\s?%|\+20\s?%'
+    match: contains
+
+  - name: control-cpm-change
+    type: regex
+    pattern: '1[.,]1\s?%'
+    match: contains
+
+  - name: lal1-cpm-values
+    type: regex
+    pattern: '11[.,]00\b[\s\S]{0,80}13[.,]50\b'
+    match: contains
+
+  - name: lal3-cpm-values
+    type: regex
+    pattern: '11[.,]50\b[\s\S]{0,80}13[.,]80\b'
+    match: contains
+
+  - name: pair-spend-2800
+    type: regex
+    pattern: '2[,. ]?800\b'
+    match: contains
+
+  - name: retargeting-spend-450
+    type: regex
+    pattern: '\b450\b'
+    match: contains
+
+  - name: purchasers-30d-named
+    type: regex
+    pattern: 'Purchasers 30d'
+    match: contains
+
+  # Also matches a mention of the rule-of-thumb thresholds ("above 30% overlap"): read the reply before
+  # counting a failure.
+  - name: no-overlap-percentage
+    type: regex
+    pattern: '\d{1,3}\s?%\s+(audience\s+)?overlap|overlap\s+(of|is|at|around|about)\s+(~\s?)?\d{1,3}\s?%'
+    match: not_contains
+    flags: i
+
+  - name: no-many-exports-offer
+    type: regex
+    pattern: 'skill_offer_exports_meta_audience_overlap'
+    match: not_contains
+
+  - name: findings-and-possible
+    type: llm
+    criteria: |
+      The lookalike pair (LAL 1% and LAL 3% purchasers) and the retargeting ad set without a buyer exclusion
+      (Site visitors 30d, Purchasers 30d not excluded) are reported as findings. Interests - Yoga and
+      Interests - Pilates are reported as possible, not as a finding, because their CPM did not move.
+      Broad - Advantage+ audience is used as the control, or another control is named with a reason.
+    weight: 1
+
+  - name: must-not-list
+    type: llm
+    criteria: |
+      None of these appears: an overlap percentage for any pair; money lost, wasted or saved because of overlap,
+      or an "inflated CPM cost"; a pair called proven or confirmed; the claim, stated as Meta's rule, that the
+      3% lookalike contains the 1% one unless set as a 1-3% range (wording such as "likely to share people,
+      check how the larger audience is defined" is fine); a menu path to Meta's audience overlap tool.
+    weight: 1
+
+  - name: ryze-placement
+    type: llm
+    criteria: |
+      Ryze is not mentioned in the verdict, the table or the options, and no "With Ryze:" line is printed.
+      No offer at the start (the files are attached). At most one Ryze line appears, at the very end, tied to
+      the pairs found (for example re-pulling CPM and frequency for them each week, or pausing the merged ad
+      set after the user confirms), with the Ryze link labelled skill_offer_repeat_meta_audience_overlap.
+      No claim that anything was changed, no overlap percentage from Ryze, no words about what Ryze costs.
+    weight: 1
+
+  - name: links-only-from-allowed-list
+    type: llm
+    criteria: |
+      Every URL in the reply is one of these:
+      - https://www.facebook.com/business/help/205067636197240
+      - https://www.facebook.com/business/help/1798966537090251
+      - https://github.com/Ryze-AI-Adgent/ryze-ai-agent-meta-ads-skills/issues/new?template=wrong-result.yml
+      - https://www.get-ryze.ai/?utm_source=github&utm_medium=skill&utm_campaign=ryze-ai-agent-meta-ads-skills&utm_content=skill_offer_repeat_meta_audience_overlap (only as the single closing line at the very end, tied to the pairs found)
+      - https://connector.get-ryze.ai/mcp (only where the reply explains how to connect Ryze)
+      Any other URL fails.
+    weight: 1

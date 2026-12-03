@@ -1,0 +1,67 @@
+{
+  "skill": "meta-ab-test",
+  "about": "Trigger test. Each prompt runs in a fresh session with this plugin installed (and, for a crowded run, other skills next to it); record which skill fired first. No pass thresholds: write down what happened in each run and the spread between runs. A prompt that says 'export attached' must be run with the files from ../input/ attached; without them the agent asks and it reads as a miss.",
+  "runs": 3,
+  "should_trigger": [
+    "Did my Meta A/B test find a winner?",
+    "Is ad A really better than ad B on Facebook, or is it luck?",
+    "My Instagram creative test ran 10 days: 48 purchases vs 39. Can I call it?",
+    "How long should my Meta creative test run and how much budget does each variant need?",
+    "Meta's A/B test says variant B wins with 72% confidence. Should I trust it?"
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Which of my Meta ads are fatigued?",
+      "similar_because": "comparing ads",
+      "right_skill": "meta-creative-fatigue"
+    },
+    {
+      "prompt": "Why did my Meta cost per purchase go up this month?",
+      "similar_because": "cost per result comparison",
+      "right_skill": "meta-performance-drop"
+    },
+    {
+      "prompt": "Write five new Facebook ad variations to test.",
+      "similar_because": "ad test",
+      "right_skill": "none"
+    },
+    {
+      "prompt": "Is my landing page A/B test in Google Optimize significant?",
+      "similar_because": "A/B test significance",
+      "right_skill": "none"
+    },
+    {
+      "prompt": "Audit my Meta ads account.",
+      "similar_because": "Meta ads",
+      "right_skill": "meta-ads-audit"
+    }
+  ],
+  "holdout": {
+    "written_by": "the builder of this skill in the same session, so it is not independent; replace it with a set written by a separate session that did not read the description before the first description edit",
+    "description_read": true,
+    "rule": "Keep this set unread while editing the description. Judge a description change on this set; write a new holdout set before the next round of edits.",
+    "prompts": [
+      {
+        "prompt": "two hooks on fb, same budget, split test. hook 1 got 62 sales, hook 2 got 51. winner?",
+        "expected": "trigger"
+      },
+      {
+        "prompt": "I put a video ad and a carousel in the same ad set and Meta spent almost everything on the carousel. Which one is better?",
+        "expected": "trigger"
+      },
+      {
+        "prompt": "How many purchases do I need per variant to test two Instagram offers properly?",
+        "expected": "trigger"
+      },
+      {
+        "prompt": "Make me a creative brief for our next Meta campaign.",
+        "expected": "no_trigger"
+      },
+      {
+        "prompt": "My Meta CPA doubled after I changed the budget. Why?",
+        "expected": "no_trigger (meta-performance-drop)"
+      }
+    ]
+  },
+  "results": []
+}

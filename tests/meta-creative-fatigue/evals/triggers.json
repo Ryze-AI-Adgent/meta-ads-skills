@@ -1,0 +1,71 @@
+{
+  "skill": "meta-creative-fatigue",
+  "about": "Trigger test. Each prompt runs in a fresh session with this plugin installed (and, for a crowded run, other skills next to it); record which skill fired first. No pass thresholds: write down what happened in each run and the spread between runs. Every prompt contains the material it refers to; a prompt that says 'the file below' without it makes the agent ask and reads as a miss.",
+  "runs": 3,
+  "should_trigger": [
+    "Are my Facebook ads fatigued? I run about 12 ads across 4 ad sets and results have been sliding for three weeks.",
+    "Which creatives should I replace this week? I can export my Meta ads by week for the last two months.",
+    "CTR keeps falling on my Meta ads, is it the creative? It went from about 1.8% to 1.1% over six weeks on our best static ad.",
+    "Frequency is going up on my prospecting ads, should I worry? It was 1.4 in week one and 2.4 last week on one lookalike ad set.",
+    "Here is my Ads Manager export of ads by week for 8 weeks (ads_weekly.csv). Tell me which ads are worn out and in what order to rotate them."
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Write three new Facebook ad variations for our 20% off bundle offer.",
+      "similar_because": "Facebook ads, creatives, replacing tired ads",
+      "right_skill": "none"
+    },
+    {
+      "prompt": "Audit my whole Meta account: wasted spend, learning limited ad sets, placements and budgets.",
+      "similar_because": "Meta Ads, Ads Manager exports, creative fatigue is one of the audit checks",
+      "right_skill": "meta-ads-audit"
+    },
+    {
+      "prompt": "Are my ad sets overlapping? Two lookalike audiences and a broad audience seem to compete for the same people.",
+      "similar_because": "Meta ad sets, frequency, audiences",
+      "right_skill": "meta-audience-overlap"
+    },
+    {
+      "prompt": "Meta shows 140 purchases this month but Shopify has 96 orders. Is my pixel counting purchases twice?",
+      "similar_because": "Meta Ads, purchases, results falling or rising",
+      "right_skill": "conversion-tracking-check in conversion-tracking-skills (https://github.com/Ryze-AI-Adgent/ryze-ai-agent-conversion-tracking-skills)"
+    },
+    {
+      "prompt": "My Meta CPM went up 35% this month and cost per purchase with it. Why?",
+      "similar_because": "Meta costs rising week by week",
+      "right_skill": "meta-performance-drop"
+    }
+  ],
+  "holdout": {
+    "written_by": "the skill builder, without reusing the description's phrases; not yet replaced by a set from a separate session that did not read the description",
+    "description_read": true,
+    "rule": "Keep this set unread while editing the description. Judge a description change on this set; before the next round of edits, have a separate session that did not read the description write a new holdout set.",
+    "prompts": [
+      {
+        "prompt": "our best performing static on IG has tanked since mid oct. same audience, same budget. is the audience just sick of seeing it? weekly export attached (weekly_ads.csv)",
+        "expected": "trigger"
+      },
+      {
+        "prompt": "I manage Meta ads for a client. Cost per purchase on two video ads went from 25 to 30 and from 20 to 39 EUR over eight weeks. Which one is creative wear-out and which is something else? I have the week-by-week ad export.",
+        "expected": "trigger"
+      },
+      {
+        "prompt": "How often should I swap creatives in a Facebook prospecting campaign? I have 8 weeks of weekly ad data as CSV, I'd like a rotation plan based on it.",
+        "expected": "trigger"
+      },
+      {
+        "prompt": "Make me a carousel ad with five bestsellers for Instagram, copy and image ideas.",
+        "expected": "no_trigger"
+      },
+      {
+        "prompt": "Which Meta ad sets should I pause to cut wasted spend? 28-day ad set export attached.",
+        "expected": "no_trigger"
+      },
+      {
+        "prompt": "Our Google Ads responsive search ads have low ad strength. Which headlines should I replace?",
+        "expected": "no_trigger"
+      }
+    ]
+  },
+  "results": []
+}

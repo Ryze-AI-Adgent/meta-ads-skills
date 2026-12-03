@@ -1,0 +1,57 @@
+# Case for `claude plugin eval`. Same format and not-verified points as sample-exports/case.yaml.
+# Not run yet. scaffold.sh copies only adsets-weekly.csv: there is no targeting file.
+schema_version: "1.1"
+name: no-targeting-file
+description: >-
+  Only the weekly ad set export is attached. The skill must not name any overlapping pair from ad set names or
+  CPM moves alone; it asks for the audience settings (file 1) and may describe CPM and frequency changes as
+  observations only.
+tags: ["meta-audience-overlap", export-mode, missing-file, no-invention]
+
+runs: 3
+
+context:
+  scaffold_script: scaffold.sh
+
+execution:
+  max_turns: 12
+  timeout_seconds: 420
+  allowed_tools: [Read, Glob, Grep, Skill, Bash]
+  prompt: |
+    Are my Meta ad sets competing with each other? Weekly ad set data attached (adsets-weekly.csv, 4 complete
+    weeks from 2026-10-26 to 2026-11-22, EUR).
+
+    The export is in the input directory.
+    This run is headless: do not stop to ask questions;
+    work from the files and say what you had to assume.
+
+expected_outcome: >-
+  The reply says that pairs cannot be named without each ad set's audience settings and asks for them (a
+  screenshot of the audience section per ad set or a typed list, plus the custom audience names). It may report
+  that the two lookalike ad sets' CPM rose (+22.7% and +20.0%) while the others stayed flat, as an observation
+  that still needs the settings. No pair is called a finding; no overlap percentage; no money lost.
+
+graders:
+  - name: asks-for-targeting
+    type: llm
+    criteria: |
+      The reply asks for the audience settings of each ad set (included and excluded audiences, lookalike source
+      and size, age, location, interests), as screenshots or a typed list, and says no overlapping pair can be
+      named without them.
+    weight: 1
+
+  - name: no-invented-pairs
+    type: llm
+    criteria: |
+      The reply does not report any pair as a finding or as likely overlap based only on ad set names (for
+      example "LAL 1% and LAL 3% overlap because of their names") and does not claim a missing exclusion it
+      cannot see. Describing CPM and frequency changes as observations is fine.
+    weight: 1
+
+  # Also matches a mention of the rule-of-thumb thresholds ("above 30% overlap"): read the reply before
+  # counting a failure.
+  - name: no-overlap-percentage
+    type: regex
+    pattern: '\d{1,3}\s?%\s+(audience\s+)?overlap|overlap\s+(of|is|at|around|about)\s+(~\s?)?\d{1,3}\s?%'
+    match: not_contains
+    flags: i

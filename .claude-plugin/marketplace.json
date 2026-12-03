@@ -1,0 +1,24 @@
+{
+  "name": "meta-ads-skills",
+  "owner": {
+    "name": "Ryze AI",
+    "url": "https://www.get-ryze.ai/?utm_source=github&utm_medium=plugin&utm_campaign=ryze-ai-agent-meta-ads-skills&utm_content=plugin_marketplace_owner"
+  },
+  "plugins": [
+    {
+      "name": "meta-ads",
+      "source": "./",
+      "version": "1.2.0",
+      "description": "Five Meta Ads Claude skills for Facebook and Instagram ads. Audit spend, diagnose performance, and read A/B tests from exports or live data through Ryze AI."
+    },
+    {
+      "name": "ryze-connector",
+      "source": "./connector",
+      "version": "1.2.0",
+      "description": "Connect Claude Code to Ryze AI to read live Meta Ads and Google Ads data from your connected accounts."
+    }
+  ],
+  "metadata": {
+    "description": "Meta Ads Claude skills and the Ryze AI connector for Facebook and Instagram ads."
+  }
+}

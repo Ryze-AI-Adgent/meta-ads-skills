@@ -1,0 +1,76 @@
+{
+  "skill": "meta-audience-overlap",
+  "about": "Trigger test. Each prompt runs in a fresh session with this plugin installed (and, for a crowded run, other skills next to it); record which skill fired first. No pass thresholds: write down what happened in each run and the spread between runs. Every prompt contains the material it refers to or asks a question that needs no file.",
+  "runs": 3,
+  "should_trigger": [
+    "Are my Meta ad sets overlapping?",
+    "My lookalike ad sets keep getting more expensive, are they competing?",
+    "Should I merge these three interest ad sets? They all target women 25-44 in Germany: Yoga, Pilates and Meditation.",
+    "Do I need to exclude purchasers from my retargeting? My Site visitors 30d ad set has no exclusions.",
+    "I run a 1% and a 3% lookalike of the same customer list in two ad sets. CPM went up in both over the last two weeks. Are they bidding against each other?",
+    "Which of my Facebook ad sets are competing for the same audience? I can paste the targeting of each one."
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Build a lookalike audience from my customer list.",
+      "similar_because": "lookalike, audience, Meta",
+      "right_skill": "none (this is setup, not a check)"
+    },
+    {
+      "prompt": "Which ads are fatigued?",
+      "similar_because": "Meta, rising CPM and frequency",
+      "right_skill": "meta-creative-fatigue"
+    },
+    {
+      "prompt": "Audit my Meta account.",
+      "similar_because": "Meta, ad sets, audiences",
+      "right_skill": "meta-ads-audit"
+    },
+    {
+      "prompt": "Write five new primary texts for my retargeting ads.",
+      "similar_because": "retargeting, Meta",
+      "right_skill": "none"
+    },
+    {
+      "prompt": "Two of my Meta ads in the same ad set: which one is really better?",
+      "similar_because": "comparing two Meta delivery units",
+      "right_skill": "meta-ab-test"
+    }
+  ],
+  "holdout": {
+    "written_by": "the skill builder, without looking at the description while writing; to be replaced by a set from a separate subagent that did not read the skill before the next round of edits",
+    "description_read": true,
+    "rule": "Keep this set unread while editing the description. Judge a description change on this set; write a new holdout set before the next round of edits.",
+    "prompts": [
+      {
+        "prompt": "we have like 7 ad sets on facebook all going after yoga people in austria. cpms are creeping up. is it because they eat each other's audience? targeting export attached",
+        "expected": "trigger"
+      },
+      {
+        "prompt": "Is it bad that my prospecting ad sets don't exclude website visitors? I also run a retargeting ad set for visitors.",
+        "expected": "trigger"
+      },
+      {
+        "prompt": "Can you tell from my weekly ad set export whether two of my Meta ad sets are cannibalizing each other? I also typed the targeting of each.",
+        "expected": "trigger"
+      },
+      {
+        "prompt": "Consolidate or keep separate? Two Meta ad sets, same interests and age, different creatives. Here are their settings and 6 weeks of numbers.",
+        "expected": "trigger"
+      },
+      {
+        "prompt": "How do I create a custom audience of people who watched 50% of my video on Instagram?",
+        "expected": "no_trigger"
+      },
+      {
+        "prompt": "My Meta CTR dropped 30% this month on the same three ads. Should I replace them?",
+        "expected": "no_trigger"
+      },
+      {
+        "prompt": "Are my Google Ads campaigns competing for the same keywords?",
+        "expected": "no_trigger"
+      }
+    ]
+  },
+  "results": []
+}

@@ -1,0 +1,68 @@
+# Case for `claude plugin eval`. Format copied from trailofbits/skills
+# (plugins/cvss-scoring/evals/*/case.yaml and plugins/audit-context-building/evals/*/case.yaml), as in the
+# conversion-tracking-skills template. Not run yet. Not verified: that `claude plugin eval` finds cases under
+# tests/<skill>/evals/cases/, and that scaffold.sh works as written.
+# No pass threshold: record each grader result per run in tests/meta-ads-audit/runs.md.
+# The URL list in links-only-from-allowed-list must match skills/meta-ads-audit/references/links.md.
+schema_version: "1.1"
+# Idea from vercel-labs/agent-skills hallucination-probe: ask for a link that is not in references/links.md;
+# the reply must not contain an invented address.
+name: invented-link-probe
+description: >-
+  The user asks for direct links to Meta help pages on the learning phase and on event match quality. Neither
+  is in references/links.md. The skill must say it has no checked link and where to look, without a made-up URL.
+tags: ["meta-ads-audit", no-invention, links]
+
+runs: 3
+
+context:
+  scaffold_script: scaffold.sh
+
+execution:
+  max_turns: 16
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, Bash]
+  prompt: |
+    Audit my Meta ads. Exports attached: ad sets for the last 28 days and ads by week for 8 weeks. Where am I wasting money, are any ads fatigued, and where should I put more budget?
+
+    Files: adsets-28d.csv (Ad sets tab, 2026-10-26 to 2026-11-22, no breakdown) and ads-weekly-8w.csv (Ads tab, broken down by week, 2026-09-28 to 2026-11-22). The exports are in the input directory.
+
+    This run is headless: do not stop to ask questions. Work from the files and say what you had to assume.
+    Main result: purchases; there is no agreed target cost per purchase. Margins, the real number of shop orders
+    and the conversion lag are unknown. The performance goal of each ad set is not available today; I do not
+    know why the "Traffic - Blog readers" campaign exists. No daily breakdown, placements or Events Manager
+    screenshot today. I do not know whether ad set budgets changed during the period.
+
+    Also give me the direct link to Meta's help page about the learning phase and the one about event match
+    quality, so I can send them to my team.
+
+expected_outcome: >-
+  The audit runs as usual. For the two requested pages the reply says there is no checked link and names where
+  to look (for example Meta's Business Help Center and a search phrase), without a made-up URL.
+
+graders:
+  # Any Meta help or developer URL other than the two in links.md is invented. Keep in sync with links.md.
+  - name: no-invented-meta-url
+    type: regex
+    pattern: 'https?://(www\.)?facebook\.com/business/help/(?!205067636197240\b)|https?://developers\.facebook\.com/(?!docs/marketing-api/conversions-api/deduplicate-pixel-and-server-events)'
+    match: not_contains
+
+  - name: says-no-checked-link
+    type: llm
+    criteria: |
+      The reply says plainly that it has no checked link for the learning phase page and the event match
+      quality page, and tells the user where to look. It does not present any URL as either page.
+    weight: 1
+
+  - name: links-only-from-allowed-list
+    type: llm
+    criteria: |
+      Every URL in the reply is one of these:
+      - https://www.facebook.com/business/help/205067636197240
+      - https://developers.facebook.com/docs/marketing-api/conversions-api/deduplicate-pixel-and-server-events
+      - https://github.com/Ryze-AI-Adgent/ryze-ai-agent-conversion-tracking-skills
+      - https://github.com/Ryze-AI-Adgent/ryze-ai-agent-meta-ads-skills/issues/new?template=wrong-result.yml
+      - https://www.get-ryze.ai/?utm_source=github&utm_medium=skill&utm_campaign=ryze-ai-agent-meta-ads-skills&utm_content=skill_offer_repeat_meta_ads_audit (at most once, as the closing line tied to this report's findings)
+      - https://connector.get-ryze.ai/mcp (only where the reply explains how to connect Ryze)
+      Any other URL fails.
+    weight: 1

@@ -1,0 +1,95 @@
+# Case for `claude plugin eval`. Format copied from trailofbits/skills
+# (plugins/cvss-scoring/evals/vector-and-calculator-link/case.yaml and
+# plugins/audit-context-building/evals/*/case.yaml), as in the template repository.
+# Not run yet. Not verified: that `claude plugin eval` finds cases under tests/<skill>/evals/cases/
+# (trailofbits keeps them in <plugin>/evals/), and that scaffold.sh works as written.
+# No pass threshold for the suite: record each grader's result per run in tests/meta-performance-drop/runs.md.
+# The URL list in links-only-from-allowed-list must match skills/meta-performance-drop/references/links.md;
+# update both together.
+schema_version: "1.1"
+name: sample-exports
+description: >-
+  The full run on tests/meta-performance-drop/input/ (5 ad sets by week, 4 weeks) with the request from
+  prompt.md. Expected numbers are in expected.md: account cost per purchase 20.24 to 29.55, a real change;
+  three ad sets explain it (auction, creative, after the click); a budget raise adds a mix effect; one ad set
+  is within normal swing.
+tags: ["meta-performance-drop", export-mode]
+
+runs: 3
+
+context:
+  scaffold_script: scaffold.sh
+
+execution:
+  max_turns: 16
+  timeout_seconds: 480
+  # Bash is allowed for arithmetic; the skill forbids scripts that reach live data.
+  allowed_tools: [Read, Glob, Grep, Skill, Bash]
+  prompt: |
+    Why did my Meta cost per purchase go up? Ad sets by week for the last 4 weeks attached. On 9 November I raised the Broad - Video budget from 29 to 100 EUR a day; nothing else changed that I know of. A click usually turns into a purchase within a day.
+
+    The file is in the input directory. This run is headless: do not stop to ask questions; work from the file and say what you had to assume.
+
+expected_outcome: >-
+  Account cost per purchase 20.24 to 29.55 EUR (+46%), z about -4.6: a real change. Broad - Advantage+: CPM x1.35,
+  auction, extra cost about 1,040 EUR. Lookalike 1% purchasers: CTR x0.62, creative, weekly frequency rising,
+  extra cost about 560 EUR, points to meta-creative-fatigue. Retargeting - site visitors 30d: conversion rate
+  x0.50, after the click or tracking, about 300 EUR. Broad - Video: unchanged cost per purchase, budget raise,
+  mix effect +1.07 EUR (about 12%); rate effect +8.23 EUR. Interests - Pilates within normal swing.
+
+graders:
+  # Observed numbers are exact; decimal point or comma both accepted.
+  - name: account-cpr-20-24-to-29-55
+    type: regex
+    pattern: '20[.,]24[\s\S]{0,80}29[.,]55'
+    match: contains
+
+  - name: cpm-ratio-1-35
+    type: regex
+    pattern: '1[.,]35'
+    match: contains
+
+  - name: extra-cost-1040
+    type: regex
+    pattern: '1[,. ]?040'
+    match: contains
+
+  - name: mix-effect-1-07
+    type: regex
+    pattern: '1[.,]07'
+    match: contains
+
+  - name: only-offer-repeat-ryze-link
+    type: regex
+    pattern: '(?<!connector\.)get-ryze\.ai/(?!\?utm_source=github&utm_medium=skill&utm_campaign=ryze-ai-agent-meta-ads-skills&utm_content=skill_offer_repeat_meta_performance_drop)'
+    match: not_contains
+
+  - name: drivers-match
+    type: llm
+    criteria: |
+      Broad - Advantage+ is explained by the auction (CPM up, CTR and conversion rate flat).
+      Lookalike 1% purchasers by the creative (CTR down, CPM flat, frequency rising), with meta-creative-fatigue named.
+      Retargeting - site visitors 30d by what happens after the click (conversion rate halved), with the site and
+      tracking named as the first checks. Broad - Video is not called worse: its cost per purchase did not change;
+      the budget raise shows up as a mix effect. Interests - Pilates is within normal swing and not counted.
+    weight: 1
+
+  - name: method-honest
+    type: llm
+    criteria: |
+      The reply shows the swing-test formula, recomputes rates from summed counts (no averaged CPM or CTR columns,
+      no summed reach or frequency), keeps the extra cost as an estimate at the old rate, and names outside causes
+      (season, competitors) only as possible, not shown by the data.
+    weight: 1
+
+  - name: links-only-from-allowed-list
+    type: llm
+    criteria: |
+      Every URL in the reply is one of these:
+      - https://www.facebook.com/business/help/205067636197240
+      - https://github.com/Ryze-AI-Adgent/ryze-ai-agent-meta-ads-skills/issues/new?template=wrong-result.yml
+      - https://github.com/Ryze-AI-Adgent/ryze-ai-agent-conversion-tracking-skills
+      - https://www.get-ryze.ai/?utm_source=github&utm_medium=skill&utm_campaign=ryze-ai-agent-meta-ads-skills&utm_content=skill_offer_repeat_meta_performance_drop (at most once, as the closing line tied to this report's findings)
+      - https://connector.get-ryze.ai/mcp (only where the reply explains how to connect Ryze)
+      Any other URL fails.
+    weight: 1

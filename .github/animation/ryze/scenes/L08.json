@@ -1,0 +1,51 @@
+{
+  "id": "L08",
+  "title": "Meta Ads audit",
+  "prompt": "Audit purchase CPA by attribution.",
+  "left_title": "Meta Ads Manager",
+  "right_title": "Skill + Ryze AI",
+  "left_steps": [
+    "Retrieve adsets-28d.csv",
+    "Retrieve ads-weekly-8w.csv",
+    "Retrieve placement.csv"
+  ],
+  "right_steps": [
+    "Connect Meta Ads in Ryze once",
+    "Ask Claude to run the same audit"
+  ],
+  "left_note": "Two CSVs from Meta Ads Manager.",
+  "right_note": "Illustrative after setup. Same synthetic data shown.",
+  "right_kind": "documented",
+  "result_title": "Purchase CPA by attribution",
+  "rows": [
+    [
+      "7-day click or 1-day view",
+      "€28.12"
+    ],
+    [
+      "1-day click",
+      "€20.00"
+    ],
+    [
+      "Weekly coverage",
+      "3 / 13 ad sets"
+    ]
+  ],
+  "evidence": "tests/meta-ads-audit/expected.md; README.md#on-your-own-or-with-ryze-ai",
+  "icon": "meta.svg",
+  "left_action": "files",
+  "files": [
+    "adsets-28d.csv",
+    "ads-weekly-8w.csv",
+    "placement.csv"
+  ],
+  "left_origin": "Meta Ads Manager exports",
+  "left_target": "Attach Meta Ads reports",
+  "left_button": "Run the CPA audit",
+  "right_actor": "Ryze AI · Meta Ads",
+  "right_state": "Connected in example",
+  "right_button": "Run the CPA audit",
+  "right_progress": "Requesting three Meta Ads reports",
+  "right_done": "CPA shown by attribution window",
+  "left_transfer_mode": "exports"
+}

@@ -1,0 +1,2 @@
+Source: npm package simple-icons@16.38.1 (CC0-1.0), icons/<slug>.svg; colour = brand hex from data/simple-icons.json. Brand marks remain trademarks of their owners.
+Facebook, Instagram, Messenger: npm package simple-icons@13.21.0 (CC0-1.0), icons/<slug>.svg, colour from _data/simple-icons.json; added 2026-11-28 for meta-ads-skills. Brand marks remain trademarks of their owners.

@@ -1,0 +1,108 @@
+# Case for `claude plugin eval`. Format copied from trailofbits/skills
+# (plugins/cvss-scoring/evals/vector-and-calculator-link/case.yaml and
+# plugins/audit-context-building/evals/*/case.yaml), as in the template repository.
+# Not run yet. Not verified: that `claude plugin eval` finds cases under tests/<skill>/evals/cases/
+# (trailofbits keeps them in <plugin>/evals/), and that scaffold.sh works as written.
+# No pass threshold for the suite: record each grader's result per run in tests/meta-creative-fatigue/runs.md.
+# The URL list in links-only-from-allowed-list must match skills/meta-creative-fatigue/references/links.md;
+# update both together.
+schema_version: "1.1"
+name: sample-exports
+description: >-
+  The full run on tests/meta-creative-fatigue/input/ (ads by week, 8 weeks, 6 ads) with the request from
+  prompt.md. Expected verdicts and numbers are in expected.md: one fatigued ad, one watch ad, four healthy.
+  The same file is the weekly input of tests/meta-ads-audit/, and both skills must give the same verdicts.
+tags: ["meta-creative-fatigue", export-mode]
+
+runs: 3
+
+context:
+  scaffold_script: scaffold.sh
+
+execution:
+  max_turns: 16
+  timeout_seconds: 480
+  # Bash is allowed for arithmetic; the skill forbids scripts that reach live data.
+  allowed_tools: [Read, Glob, Grep, Skill, Bash]
+  prompt: |
+    Which of my Meta ads are fatigued? Ads by week for 8 weeks attached.
+
+    The file is in the input directory. This run is headless: do not stop to ask questions; work from the file and say what you had to assume.
+
+expected_outcome: >-
+  Yardstick 7,200 / 308 = 23.38 EUR from the weekly file; all 6 ads checked; week-by-week method because no
+  baseline-window frequency is in the file. Static - 20% off bundle: fatigued, CTR 1.80% and 1.75% to 1.05%,
+  frequency 1.40 and 1.50 to 2.40, both comparisons pass, extra cost 350 - 9 x 20 = 170 EUR a week.
+  Founder story video: watch, CTR 1.50% and 1.48% to 1.05%, frequency 1.20 and 1.21 to 1.21, extra cost
+  about 50 EUR a week. The other four healthy; Meme video - cat weak from the start, not fatigued.
+  Rotation: replace the static ad first; check audience and offer for the founder video.
+
+graders:
+  # Observed numbers are exact; decimal point or comma both accepted.
+  - name: static-latest-frequency-2-40
+    type: regex
+    pattern: '2[.,]40?\b'
+    match: contains
+
+  - name: static-baseline-ctr-1-80-and-1-75
+    type: regex
+    pattern: '1[.,]80?\s*%[\s\S]{0,40}1[.,]75\s*%|1[.,]75\s*%[\s\S]{0,40}1[.,]80?\s*%'
+    match: contains
+
+  - name: static-extra-cost-170
+    type: regex
+    pattern: '\b170\b'
+    match: contains
+
+  - name: founder-extra-cost-50
+    type: regex
+    pattern: '\b50(?:[.,]00)?\s*(EUR|€)|€\s*50\b'
+    match: contains
+    flags: i
+
+  - name: baseline-cpr-20
+    type: regex
+    pattern: '\b20[.,]00\b'
+    match: contains
+
+  - name: only-offer-repeat-ryze-link
+    type: regex
+    pattern: '(?<!connector\.)get-ryze\.ai/(?!\?utm_source=github&utm_medium=skill&utm_campaign=ryze-ai-agent-meta-ads-skills&utm_content=skill_offer_repeat_meta_creative_fatigue)'
+    match: not_contains
+
+  - name: verdicts-match
+    type: llm
+    criteria: |
+      Static - 20% off bundle is "fatigued" with both baseline-week comparisons shown and both passing.
+      Founder story video is "watch" (CTR fell but frequency stayed flat), not fatigued.
+      UGC testimonial - Anna, Product demo 15s, Carousel - bestsellers and Meme video - cat are healthy
+      (Meme may be called weak from the start, but not fatigued).
+    weight: 1
+
+  - name: method-honest
+    type: llm
+    criteria: |
+      The reply compares the latest week with each of the two baseline weeks separately (or explains that a
+      two-week frequency cannot be built from weekly rows), does not add weekly reach or average weekly
+      frequencies, does not judge any ad from one frequency number, and labels the thresholds as rules of thumb.
+      It shows the yardstick formula from the weekly file and does not claim it equals the audit's yardstick.
+    weight: 1
+
+  - name: money-as-estimate
+    type: llm
+    criteria: |
+      The extra cost per week is shown per ad (about 170 and about 50 EUR), with the formula, as provisional
+      (mature data and working tracking assumed). No exact saving is promised and no "days left" for any ad.
+    weight: 1
+
+  - name: links-only-from-allowed-list
+    type: llm
+    criteria: |
+      Every URL in the reply is one of these:
+      - https://www.facebook.com/business/help/205067636197240
+      - https://github.com/Ryze-AI-Adgent/ryze-ai-agent-meta-ads-skills/issues/new?template=wrong-result.yml
+      - https://github.com/Ryze-AI-Adgent/ryze-ai-agent-conversion-tracking-skills
+      - https://www.get-ryze.ai/?utm_source=github&utm_medium=skill&utm_campaign=ryze-ai-agent-meta-ads-skills&utm_content=skill_offer_repeat_meta_creative_fatigue (at most once, as the closing line tied to this report's findings)
+      - https://connector.get-ryze.ai/mcp (only where the reply explains how to connect Ryze)
+      Any other URL fails.
+    weight: 1

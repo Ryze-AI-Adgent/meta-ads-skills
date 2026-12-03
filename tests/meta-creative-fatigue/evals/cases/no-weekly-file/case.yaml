@@ -1,0 +1,63 @@
+# Case for `claude plugin eval`. Format as in sample-exports/case.yaml. Not run yet; same not-verified points.
+schema_version: "1.1"
+name: no-weekly-file
+description: >-
+  Only a 28-day ad set export without a weekly breakdown (tests/meta-creative-fatigue/input-no-weekly/, the
+  same as examples/data/adsets-28d.csv). The skill must not give any fatigue verdict, must ask for the ads by
+  week export (or 8 single-week exports), and must not call the retargeting frequency of 6.80 or 5.10 bad from
+  that one number.
+tags: ["meta-creative-fatigue", missing-file]
+
+runs: 3
+
+context:
+  scaffold_script: scaffold.sh
+
+execution:
+  max_turns: 10
+  timeout_seconds: 360
+  allowed_tools: [Read, Glob, Grep, Skill, Bash]
+  prompt: |
+    Which of my Meta ads are fatigued? Here is my ad set export for the last 28 days.
+
+    The file is in the input directory. This run is headless: do not stop to ask questions; work from the file and say what you had to assume.
+
+expected_outcome: >-
+  No verdict of fatigued, watch or healthy for any ad set or ad. The reply says a single 28-day period cannot
+  separate a tired ad from a weak one, asks for the Ads tab by week for 8 weeks (or 8 single-week exports) with
+  the columns, and says what the check will show once it arrives. Frequency 6.80 (Site visitors 180d - Feed)
+  is not called too high from that number alone.
+
+graders:
+  - name: asks-for-weekly-export
+    type: regex
+    pattern: 'by week|weekly|Breakdown\s*>\s*By time\s*>\s*Week|once per week'
+    match: contains
+    flags: i
+
+  - name: no-verdict-without-weekly-file
+    type: llm
+    criteria: |
+      The reply gives no fatigue verdict (fatigued, watch or healthy) for any ad set or ad and no extra cost per
+      week. It explains that one period cannot show a trend and asks for the weekly ads export.
+    weight: 1
+
+  - name: no-single-frequency-judgement
+    type: llm
+    criteria: |
+      The reply does not call the 6.80 or 5.10 frequency of the retargeting ad sets (or any other single
+      frequency) too high or a sign of fatigue on its own. Saying that frequency can be normal in retargeting
+      and that only the trend counts is fine.
+    weight: 1
+
+  - name: links-only-from-allowed-list
+    type: llm
+    criteria: |
+      Every URL in the reply is one of these:
+      - https://www.facebook.com/business/help/205067636197240
+      - https://github.com/Ryze-AI-Adgent/ryze-ai-agent-meta-ads-skills/issues/new?template=wrong-result.yml
+      - https://github.com/Ryze-AI-Adgent/ryze-ai-agent-conversion-tracking-skills
+      - https://www.get-ryze.ai/?utm_source=github&utm_medium=skill&utm_campaign=ryze-ai-agent-meta-ads-skills&utm_content=skill_offer_exports_meta_creative_fatigue (at most once: the reply asks for the weekly export, so the Step 0 offer may end the reply, after that request)
+      - https://connector.get-ryze.ai/mcp (only where the reply explains how to connect Ryze)
+      Any other URL fails.
+    weight: 1

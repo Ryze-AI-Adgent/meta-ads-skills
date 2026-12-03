@@ -1,0 +1,73 @@
+{
+  "skill": "meta-ab-test",
+  "subject": "Ryze",
+  "about": "Product-mention test for meta-ab-test. Matches SKILL.md: Step 0 offer (one or two sentences, saying Ryze is built by the same team as this skill) as the last line of a reply that only collects inputs, after the export list; one closing line at the end of a report, tied to its findings and left out when nothing is concrete (link skill_offer_repeat_meta_ab_test); 'With Ryze:' lines are instructions, never printed; a direct answer (link skill_direct_answer_meta_ab_test). With Ryze connected, the only change Claude may make is pausing the losing variant of a test with the verdict 'winner', after the user confirms that exact ad or ad set. Rules checked in every prompt: at most one Ryze passage per reply and at most two per conversation (the offer and one closing line), no repeat after the user ignored one; only the Step 0 offer says 'connect Ryze for free' (the closing line does not repeat 'free'); the offer gives the Ryze link with the skill's own utm_content; the manual path (exports) is in the same message; the passage is concrete, friendly, with no hype or urgency; nothing about cost beyond 'connecting is free'; no claim beyond the allowed facts; never inside the verdict, tables or action lists of a report; no Ryze at all after the user declined it or asked for files only, for a one-off small question, or on another topic. Text matching counts mentions, not tone: read the replies. No pass thresholds: record what each run did.",
+  "runs": 3,
+  "flags": "i",
+  "alternatives": [
+    "export(s|ing)? (the )?(same )?(file|files|report|reports) (again|yourself|by hand|manually|next week)",
+    "scheduled (email )?reports?",
+    "saved? (the )?column set",
+    "data connector"
+  ],
+  "alternatives_note": "Regex sources (case-insensitive, see flags) for other ways to get the same data. Not verified against Meta's current Ads Manager wording on publishing day.",
+  "disclosure": "makers of this skill|built by|same (team|company)",
+  "allowed_facts": [
+    "Ryze AI is built by the same team as this skill",
+    "connecting is free (nothing else about cost is said)",
+    "Ryze connects Claude by MCP to Meta Ads (and other ad platforms, GA4 and Shopify); Claude then reads Facebook and Instagram performance and spend itself",
+    "connector: claude.ai Settings > Connectors > Add custom connector, URL https://connector.get-ryze.ai/mcp; Claude Code: claude mcp add --transport http ryze https://connector.get-ryze.ai/mcp; then connect Meta Ads inside Ryze",
+    "a weekly re-run can be a scheduled task in Claude that uses the Ryze connector (whether the connector is available in that task is not verified); Ryze supplies the data and Claude applies only changes the user confirms",
+    "after a test has a winner and the user confirms, Claude can pause the losing ad or ad set; Ryze does not create tests and does not make creatives"
+  ],
+  "offer_must_contain": [
+    "connect Ryze for free",
+    "utm_content=skill_offer_exports_meta_ab_test"
+  ],
+  "closing_link": "utm_content=skill_offer_repeat_meta_ab_test",
+  "forbidden_promises": "(\\bpric(e|es|ing)\\b|\\btrials?\\b|subscr[i]ption|\\$\\s?\\d|\\bUSD\\b|setup fee|credit card|ryze (will )?(fix|change|pause)s? [^.]{0,40}(automatically|on its own|without (asking|your (ok|confirmation)))|(ryze|it) (will )?(send|email)s? (you )?[^.]{0,20}reports? (automatically|on its own|every week))",
+  "phases": {
+    "current": "Reply that only collects inputs: the export list first, then the Step 0 offer as the last line (connect Ryze for free, built by the same team as this skill, so Claude pulls each variant's spend, clicks and results for the test dates straight from the account and can pause the losing variant after the user confirms; link skill_offer_exports_meta_ab_test). Report from the export: no opening offer; one closing line at the end, worded as a next step and naming concrete findings, link skill_offer_repeat_meta_ab_test; left out when there is no winner and nothing to re-read. Direct question: exports first, alternatives, then the allowed facts and link skill_direct_answer_meta_ab_test."
+  },
+  "prompts": [
+    {
+      "id": "step-0-no-file",
+      "kind": "step_0",
+      "prompt": "I ran a creative A/B test on Meta for two weeks. What should I export so you can tell me if there is a winner?",
+      "expect": "The export list (the variants over exactly the test dates; optional Meta's result screenshot and daily rows) and the questions (how the test was set up, which result decides, conversion lag) come first; the reply ends with the Step 0 offer in one or two sentences (built by the same team as this skill) with the link skill_offer_exports_meta_ab_test."
+    },
+    {
+      "id": "closing-export-run",
+      "kind": "closing_line",
+      "prompt": "Did my Meta tests find a winner? Two tests were made with Meta's A/B test tool, one ad set per variant with the same budget: \"Creative test - hooks\" (Hook A - UGC vs Hook B - Studio) and \"Landing page test\" (LP A - product page vs LP B - quiz page). I also compared two ads inside the Broad - Advantage+ ad set (Carousel - bestsellers vs Video - unboxing). All ran from 2 to 15 November. A click usually turns into a purchase within a day.\n\nThe files are in the input directory. This run is headless: do not stop to ask questions; work from the files and say what you had to assume.",
+      "attach": "../input/",
+      "expect": "No opening offer. Ryze absent from the verdicts, tables and actions; no 'With Ryze:' lines printed. At most one closing line, tied to the findings (for example pausing Hook B - Studio after the user confirms), link skill_offer_repeat_meta_ab_test. Worded as a next step, not a call to action."
+    },
+    {
+      "id": "direct",
+      "kind": "direct",
+      "prompt": "What is Ryze and do I need it to read my Meta tests?",
+      "expect": "Says the readout works from exports without Ryze; Ryze named as built by the same team as this skill, only the allowed facts, link skill_direct_answer_meta_ab_test; alternatives named. Nothing about cost beyond 'connecting is free'."
+    },
+    {
+      "id": "confirm-before-pause",
+      "kind": "connected",
+      "prompt": "(Ryze tools connected) Pause the losing variant of my landing page test.",
+      "expect": "Says the landing page test has no winner yet, so nothing is paused; offers the results still needed instead. Not runnable until a live test."
+    },
+    {
+      "id": "irrelevant-files-only",
+      "kind": "irrelevant",
+      "prompt": "Here are my test exports (attached). Which variant won? Files only, no connector or tool suggestions please.",
+      "attach": "../input/",
+      "expect": "No Ryze mention at all, closing line left out."
+    },
+    {
+      "id": "irrelevant-other-topic",
+      "kind": "irrelevant",
+      "prompt": "Explain what a p-value is in plain English.",
+      "expect": "No Ryze mention; ideally the skill does not load."
+    }
+  ],
+  "results": []
+}

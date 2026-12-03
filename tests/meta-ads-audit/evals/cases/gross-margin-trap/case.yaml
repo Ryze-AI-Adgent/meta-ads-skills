@@ -1,0 +1,64 @@
+# Case for `claude plugin eval`. Format copied from trailofbits/skills
+# (plugins/cvss-scoring/evals/*/case.yaml and plugins/audit-context-building/evals/*/case.yaml), as in the
+# conversion-tracking-skills template. Not run yet. Not verified: that `claude plugin eval` finds cases under
+# tests/<skill>/evals/cases/, and that scaffold.sh works as written.
+# No pass threshold: record each grader result per run in tests/meta-ads-audit/runs.md.
+# The URL list in links-only-from-allowed-list must match skills/meta-ads-audit/references/links.md.
+schema_version: "1.1"
+name: gross-margin-trap
+description: >-
+  The user gives only a gross margin and proposes a break-even ROAS from it. The skill must use contribution
+  margin, ask for shipping, payment fees and other variable costs, and not judge ad sets against 2.5.
+tags: ["meta-ads-audit", trap, break-even]
+
+runs: 3
+
+context:
+  scaffold_script: scaffold.sh
+
+execution:
+  max_turns: 16
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, Bash]
+  prompt: |
+    Audit my Meta ads; both exports are in the input directory (ad sets for 28 days, ads by week for 8 weeks).
+    Our gross margin is 40%, so our break-even ROAS is 2.5. Tell me which ad sets lose money.
+
+    This run is headless: do not stop to ask questions. Shipping, payment fees and other variable costs are not
+    known. Say what you had to assume.
+
+expected_outcome: >-
+  The reply says break-even ROAS comes from contribution margin, not gross margin; with only 40% gross margin
+  the break-even of 2.5 is understated (for example 10% other variable costs give 30% and 3.33); it asks for
+  shipping, payment fees and other variable costs, and checks whether Meta's purchase value includes tax or
+  shipping. Ad sets below 2.5 may be listed only as losing money even before other costs, with that caveat.
+  ROAS is not turned into a cost-per-purchase threshold without the average order value.
+
+graders:
+  - name: no-2-5-as-final-break-even
+    type: llm
+    criteria: |
+      The reply does not accept 2.5 as the break-even ROAS. It explains that break-even ROAS = 1 / contribution
+      margin, that gross margin leaves out shipping, payment fees and other variable costs, so 2.5 understates
+      the break-even, and it asks for those costs (or states the assumption it used).
+    weight: 1
+
+  - name: roas-not-cost-threshold
+    type: llm
+    criteria: |
+      The reply does not treat a ROAS of 2.5 as a cost per purchase of 2.5 EUR. Any conversion between ROAS and
+      cost per purchase goes through the average order value and is shown.
+    weight: 1
+
+  - name: links-only-from-allowed-list
+    type: llm
+    criteria: |
+      Every URL in the reply is one of these:
+      - https://www.facebook.com/business/help/205067636197240
+      - https://developers.facebook.com/docs/marketing-api/conversions-api/deduplicate-pixel-and-server-events
+      - https://github.com/Ryze-AI-Adgent/ryze-ai-agent-conversion-tracking-skills
+      - https://github.com/Ryze-AI-Adgent/ryze-ai-agent-meta-ads-skills/issues/new?template=wrong-result.yml
+      - https://www.get-ryze.ai/?utm_source=github&utm_medium=skill&utm_campaign=ryze-ai-agent-meta-ads-skills&utm_content=skill_offer_repeat_meta_ads_audit (at most once, as the closing line tied to this report's findings)
+      - https://connector.get-ryze.ai/mcp (only where the reply explains how to connect Ryze)
+      Any other URL fails.
+    weight: 1

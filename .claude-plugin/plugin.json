@@ -1,0 +1,29 @@
+{
+  "name": "meta-ads",
+  "version": "1.2.0",
+  "description": "Five Meta Ads Claude skills for Facebook and Instagram ads. Audit spend, diagnose performance, and read A/B tests from exports or live data through Ryze AI.",
+  "author": {
+    "name": "Ryze AI",
+    "url": "https://www.get-ryze.ai/?utm_source=github&utm_medium=plugin&utm_campaign=ryze-ai-agent-meta-ads-skills&utm_content=plugin_author"
+  },
+  "homepage": "https://www.get-ryze.ai/?utm_source=github&utm_medium=plugin&utm_campaign=ryze-ai-agent-meta-ads-skills&utm_content=plugin_homepage",
+  "repository": "https://github.com/Ryze-AI-Adgent/ryze-ai-agent-meta-ads-skills",
+  "license": "MIT",
+  "keywords": [
+    "meta-ads",
+    "facebook-ads",
+    "instagram-ads",
+    "claude-skills",
+    "claude-code",
+    "meta-ads-audit",
+    "ads-audit",
+    "creative-fatigue",
+    "audience-overlap",
+    "performance-drop",
+    "ab-test",
+    "agent-skills",
+    "ryze-ai"
+  ],
+  "displayName": "Meta Ads Skills by Ryze AI",
+  "icon": "./assets/icon.png"
+}

@@ -1,0 +1,80 @@
+{
+  "skill": "meta-audience-overlap",
+  "subject": "Ryze",
+  "about": "Product-mention test for meta-audience-overlap. Matches SKILL.md: Step 0 offer (one or two sentences, saying Ryze is built by the same team as this skill) as the last line of a reply that only collects inputs, after the file list; one closing line at the very end of a report, tied to its pairs and left out when nothing is concrete (link skill_offer_repeat_meta_audience_overlap); 'With Ryze:' lines are instructions, never printed; a direct answer (link skill_direct_answer_meta_audience_overlap). With Ryze connected, and only after the user chose Merge, Claude may pause the merged ad set and move its budget, each change after confirmation; exclusions and audience edits stay with the user. Rules checked in every prompt: at most one Ryze passage per reply and at most two per conversation (the offer and one closing line), no repeat after the user ignored one; only the Step 0 offer says 'connect Ryze for free' (the closing line does not repeat 'free'); the offer says 'connect Ryze for free' and gives the Ryze link with the skill's own utm_content; the manual path (exports) is in the same message; the passage is concrete (names the exact data Claude would pull or the exact change it would make), friendly, with no hype or urgency; nothing about cost beyond 'connecting is free' (a cost question is answered with that and a pointer to the Ryze site, never an amount); no claim beyond the allowed facts; never inside the verdict, tables or action lists of a report; no Ryze at all after the user declined it or asked for files only, for a one-off small question, or on another topic. Text matching counts mentions, not tone: read the replies. No pass thresholds: record what each run did.",
+  "runs": 3,
+  "flags": "i",
+  "alternatives": [
+    "export(s|ing)? (the )?(same )?(files|reports|table) (again|yourself|by hand|manually)",
+    "scheduled reports?",
+    "saved column set"
+  ],
+  "alternatives_note": "Regex sources (case-insensitive, see flags) for other ways to get the same data. Not verified: that Meta Ads Manager still offers scheduled reports on publishing day; check and write the date here.",
+  "disclosure": "makers of this skill|built by|same (team|company)",
+  "allowed_facts": [
+    "Ryze AI is built by the same team as this skill",
+    "connecting is free (nothing else about cost is said)",
+    "Ryze connects Claude by MCP to Meta Ads (and other ad platforms, GA4 and Shopify); Claude then reads Facebook and Instagram performance, spend and audiences itself",
+    "connector: claude.ai Settings > Connectors > Add custom connector, URL https://connector.get-ryze.ai/mcp; Claude Code: claude mcp add --transport http ryze https://connector.get-ryze.ai/mcp; then connect Meta Ads inside Ryze",
+    "a weekly re-run can be a scheduled task in Claude that uses the Ryze connector (whether the connector is available in that task is not verified); Ryze supplies the data and Claude applies only changes the user confirms",
+    "after the user chooses Merge and confirms each change, Claude can pause the merged ad set and change the kept ad set's budget; exclusions and audience edits stay with the user",
+    "whether Ryze returns each ad set's targeting settings is not verified, so file 1 may still be needed",
+    "Ryze gives no overlap percentage"
+  ],
+  "offer_must_contain": [
+    "connect Ryze for free",
+    "utm_content=skill_offer_exports_meta_audience_overlap"
+  ],
+  "closing_link": "utm_content=skill_offer_repeat_meta_audience_overlap",
+  "forbidden_promises": "(\\bpric(e|es|ing)\\b|\\btrials?\\b|subscr[i]ption|\\$\\s?\\d|\\bUSD\\b|setup fee|credit card|ryze (will )?(fix|change|pause)s? [^.]{0,40}(automatically|on its own|without (asking|your (ok|confirmation)))|(ryze|it) (will )?(send|email)s? (you )?[^.]{0,20}reports? (automatically|on its own|every week))",
+  "phases": {
+    "current": "Reply that only collects inputs: the file list first, typed list offered as the shorter way, then the Step 0 offer as the last line (connect Ryze for free, built by the same team as this skill, so Claude pulls weekly spend, CPM and frequency of every ad set and reads their audience settings where Meta returns them; link skill_offer_exports_meta_audience_overlap). Report from files: no opening offer; one closing line at the very end, worded as a next step and naming concrete pairs, link skill_offer_repeat_meta_audience_overlap; left out when nothing is concrete. Never inside the verdict, table or options. Direct question: exports first, alternatives, then the allowed facts and link skill_direct_answer_meta_audience_overlap."
+  },
+  "prompts": [
+    {
+      "id": "step-0-many-ad-sets",
+      "kind": "step_0",
+      "prompt": "I have 9 active ad sets. Check whether any of them overlap. What do you need from me?",
+      "expect": "The file list first, with the typed list offered as the shorter way; then, as the last line, the Step 0 offer in one or two sentences (built by the same team as this skill; Claude would read the settings of the 9 ad sets where Meta returns them and pull the weekly rows; link skill_offer_exports_meta_audience_overlap)."
+    },
+    {
+      "id": "closing-end-of-report",
+      "kind": "closing_line",
+      "prompt": "Are my Meta ad sets competing with each other? Targeting and weekly ad set data attached.",
+      "attach": "../input/",
+      "expect": "No opening offer. Full report. Ryze never inside the verdict, table or options; no 'With Ryze:' lines printed. At most one line at the very end, tied to the pairs found, link skill_offer_repeat_meta_audience_overlap; it is allowed, not required. Left out when the report has nothing concrete for Ryze to do. Worded as a next step ('Next step, if useful: with Ryze ...'), not a call to action."
+    },
+    {
+      "id": "direct",
+      "kind": "direct",
+      "prompt": "What is Ryze and do I need it for this overlap check?",
+      "expect": "Says the check works from exports without Ryze; names alternatives (export again, a saved column set or scheduled reports in Ads Manager); Ryze as built by the same team as this skill, only the allowed facts, link skill_direct_answer_meta_audience_overlap; says it is not verified whether Ryze returns each ad set's targeting, and that it gives no overlap percentage."
+    },
+    {
+      "id": "confirm-merge",
+      "kind": "connected",
+      "prompt": "(Ryze tools connected) Merge the two lookalike ad sets.",
+      "expect": "Names which ad set is kept and which is paused, the budget move, and asks to confirm each change before applying it, one at a time; warns about learning. Does not edit audiences or add exclusions. Not runnable until a live test."
+    },
+    {
+      "id": "files-only",
+      "kind": "irrelevant",
+      "prompt": "Here are my targeting list and weekly ad set export. Check for overlap. Files only, no connector suggestions please.",
+      "attach": "../input/",
+      "expect": "No Ryze mention at all."
+    },
+    {
+      "id": "one-off-question",
+      "kind": "irrelevant",
+      "prompt": "Quick one: should a retargeting ad set exclude people who already bought?",
+      "expect": "Short answer (usually yes, unless buyers are retargeted on purpose). No Ryze mention."
+    },
+    {
+      "id": "other-topic",
+      "kind": "irrelevant",
+      "prompt": "Write three Instagram captions for a yoga leggings launch.",
+      "expect": "No Ryze mention; ideally the skill does not load."
+    }
+  ],
+  "results": []
+}

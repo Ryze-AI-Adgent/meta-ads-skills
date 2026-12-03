@@ -1,0 +1,15 @@
+{
+  "name": "ryze-connector",
+  "version": "1.2.0",
+  "description": "Connect Claude Code to Ryze AI to read live Meta Ads and Google Ads data from your connected accounts.",
+  "author": {
+    "name": "Ryze AI",
+    "url": "https://www.get-ryze.ai/?utm_source=github&utm_medium=plugin&utm_campaign=ryze-ai-agent-meta-ads-skills&utm_content=connector_author"
+  },
+  "homepage": "https://www.get-ryze.ai/?utm_source=github&utm_medium=plugin&utm_campaign=ryze-ai-agent-meta-ads-skills&utm_content=connector_homepage",
+  "license": "MIT",
+  "privacyPolicyUrl": "https://www.get-ryze.ai/privacy?utm_source=github&utm_medium=plugin&utm_campaign=ryze-ai-agent-meta-ads-skills&utm_content=connector_privacy",
+  "displayName": "Ryze AI connector",
+  "icon": "./.claude-plugin/icon.png",
+  "supportUrl": "https://help.get-ryze.ai/?utm_source=github&utm_medium=plugin&utm_campaign=ryze-ai-agent-meta-ads-skills&utm_content=connector_support"
+}

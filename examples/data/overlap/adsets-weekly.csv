@@ -1,0 +1,25 @@
+Reporting starts,Reporting ends,Campaign name,Ad set name,Delivery,Attribution setting,Result indicator,Amount spent (EUR),Impressions,Reach,Frequency,"CPM (cost per 1,000 impressions) (EUR)",Results,Cost per result
+2026-10-26,2026-11-01,Prospecting - Advantage+,Broad - Advantage+ audience,Active,7-day click or 1-day view,actions:offsite_conversion.fb_pixel_purchase,900.00,100000,76923,1.30,9.00,32,28.12
+2026-10-26,2026-11-01,Prospecting - Interests,Interests - Pilates,Active,7-day click or 1-day view,actions:offsite_conversion.fb_pixel_purchase,250.00,23585,15216,1.55,10.60,7,35.71
+2026-10-26,2026-11-01,Prospecting - Interests,Interests - Yoga,Active,7-day click or 1-day view,actions:offsite_conversion.fb_pixel_purchase,300.00,28846,19231,1.50,10.40,9,33.33
+2026-10-26,2026-11-01,Prospecting - Lookalikes,LAL 1% purchasers,Active,7-day click or 1-day view,actions:offsite_conversion.fb_pixel_purchase,700.00,64815,46296,1.40,10.80,25,28.00
+2026-10-26,2026-11-01,Prospecting - Lookalikes,LAL 3% purchasers,Active,7-day click or 1-day view,actions:offsite_conversion.fb_pixel_purchase,700.00,61947,45887,1.35,11.30,20,35.00
+2026-10-26,2026-11-01,Retargeting,Site visitors 30d,Active,7-day click or 1-day view,actions:offsite_conversion.fb_pixel_purchase,225.00,12500,4808,2.60,18.00,7,32.14
+2026-11-02,2026-11-08,Prospecting - Advantage+,Broad - Advantage+ audience,Active,7-day click or 1-day view,actions:offsite_conversion.fb_pixel_purchase,900.00,100000,76336,1.31,9.00,31,29.03
+2026-11-02,2026-11-08,Prospecting - Interests,Interests - Pilates,Active,7-day click or 1-day view,actions:offsite_conversion.fb_pixel_purchase,250.00,23600,15325,1.54,10.59,8,31.25
+2026-11-02,2026-11-08,Prospecting - Interests,Interests - Yoga,Active,7-day click or 1-day view,actions:offsite_conversion.fb_pixel_purchase,300.00,28800,18947,1.52,10.42,10,30.00
+2026-11-02,2026-11-08,Prospecting - Lookalikes,LAL 1% purchasers,Active,7-day click or 1-day view,actions:offsite_conversion.fb_pixel_purchase,700.00,62458,42201,1.48,11.21,25,28.00
+2026-11-02,2026-11-08,Prospecting - Lookalikes,LAL 3% purchasers,Active,7-day click or 1-day view,actions:offsite_conversion.fb_pixel_purchase,700.00,59792,42107,1.42,11.71,20,35.00
+2026-11-02,2026-11-08,Retargeting,Site visitors 30d,Active,7-day click or 1-day view,actions:offsite_conversion.fb_pixel_purchase,225.00,12430,4744,2.62,18.10,6,37.50
+2026-11-09,2026-11-15,Prospecting - Advantage+,Broad - Advantage+ audience,Active,7-day click or 1-day view,actions:offsite_conversion.fb_pixel_purchase,900.00,99000,75573,1.31,9.09,32,28.12
+2026-11-09,2026-11-15,Prospecting - Interests,Interests - Pilates,Active,7-day click or 1-day view,actions:offsite_conversion.fb_pixel_purchase,250.00,23674,15176,1.56,10.56,7,35.71
+2026-11-09,2026-11-15,Prospecting - Interests,Interests - Yoga,Active,7-day click or 1-day view,actions:offsite_conversion.fb_pixel_purchase,300.00,28708,19012,1.51,10.45,9,33.33
+2026-11-09,2026-11-15,Prospecting - Lookalikes,LAL 1% purchasers,Active,7-day click or 1-day view,actions:offsite_conversion.fb_pixel_purchase,700.00,53030,32735,1.62,13.20,21,33.33
+2026-11-09,2026-11-15,Prospecting - Lookalikes,LAL 3% purchasers,Active,7-day click or 1-day view,actions:offsite_conversion.fb_pixel_purchase,700.00,51852,33453,1.55,13.50,17,41.18
+2026-11-09,2026-11-15,Retargeting,Site visitors 30d,Active,7-day click or 1-day view,actions:offsite_conversion.fb_pixel_purchase,225.00,12400,4679,2.65,18.15,6,37.50
+2026-11-16,2026-11-22,Prospecting - Advantage+,Broad - Advantage+ audience,Active,7-day click or 1-day view,actions:offsite_conversion.fb_pixel_purchase,900.00,98802,74850,1.32,9.11,30,30.00
+2026-11-16,2026-11-22,Prospecting - Interests,Interests - Pilates,Active,7-day click or 1-day view,actions:offsite_conversion.fb_pixel_purchase,250.00,23652,15259,1.55,10.57,7,35.71
+2026-11-16,2026-11-22,Prospecting - Interests,Interests - Yoga,Active,7-day click or 1-day view,actions:offsite_conversion.fb_pixel_purchase,300.00,28736,18782,1.53,10.44,10,30.00
+2026-11-16,2026-11-22,Prospecting - Lookalikes,LAL 1% purchasers,Active,7-day click or 1-day view,actions:offsite_conversion.fb_pixel_purchase,700.00,50674,28957,1.75,13.81,20,35.00
+2026-11-16,2026-11-22,Prospecting - Lookalikes,LAL 3% purchasers,Active,7-day click or 1-day view,actions:offsite_conversion.fb_pixel_purchase,700.00,49597,29522,1.68,14.11,16,43.75
+2026-11-16,2026-11-22,Retargeting,Site visitors 30d,Active,7-day click or 1-day view,actions:offsite_conversion.fb_pixel_purchase,225.00,12330,4635,2.66,18.25,6,37.50

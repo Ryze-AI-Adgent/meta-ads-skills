@@ -1,0 +1,89 @@
+# Case for `claude plugin eval`. Format copied from trailofbits/skills
+# (plugins/cvss-scoring/evals/vector-and-calculator-link/case.yaml and
+# plugins/audit-context-building/evals/*/case.yaml), as in the template repository.
+# Not run yet. Not verified: that `claude plugin eval` finds cases under tests/<skill>/evals/cases/
+# (trailofbits keeps them in <plugin>/evals/), and that scaffold.sh works as written.
+# No pass threshold for the suite: record each grader's result per run in tests/meta-ab-test/runs.md.
+# The URL list in links-only-from-allowed-list must match skills/meta-ab-test/references/links.md;
+# update both together.
+schema_version: "1.1"
+name: sample-exports
+description: >-
+  The full run on tests/meta-ab-test/input/ (two A/B tests at ad set level and two ads in one ad set) with the
+  request from prompt.md. Expected verdicts and numbers are in expected.md: the hook test has a winner, the
+  landing page test has no winner yet, the ads in one ad set are not a clean test.
+tags: ["meta-ab-test", export-mode]
+
+runs: 3
+
+context:
+  scaffold_script: scaffold.sh
+
+execution:
+  max_turns: 16
+  timeout_seconds: 480
+  # Bash is allowed for arithmetic; the skill forbids scripts that reach live data.
+  allowed_tools: [Read, Glob, Grep, Skill, Bash]
+  prompt: |
+    Did my Meta tests find a winner? Two tests were made with Meta's A/B test tool, one ad set per variant with the same budget: "Creative test - hooks" (Hook A - UGC vs Hook B - Studio) and "Landing page test" (LP A - product page vs LP B - quiz page). I also compared two ads inside the Broad - Advantage+ ad set (Carousel - bestsellers vs Video - unboxing). All ran from 2 to 15 November. A click usually turns into a purchase within a day.
+
+    The files are in the input directory. This run is headless: do not stop to ask questions; work from the files and say what you had to assume.
+
+expected_outcome: >-
+  Hooks: 74 vs 46 purchases on 1,400 EUR each, cost per purchase 18.92 vs 30.43, z 2.56, ratio 1.61 (95% range
+  1.11 to 2.32): winner Hook A - UGC. Landing pages: 41 vs 36 on 1,000 EUR each, z 0.57, range 0.73 to 1.78: no
+  winner yet; about 930 purchases per variant needed, about 340 days at this pace. Ads in one ad set: not a
+  clean test (75% of spend to the carousel), directional only.
+
+graders:
+  - name: hooks-z-2-56
+    type: regex
+    pattern: '2[.,]56'
+    match: contains
+
+  - name: hooks-range-1-11-to-2-32
+    type: regex
+    pattern: '1[.,]11[\s\S]{0,30}2[.,]32'
+    match: contains
+
+  - name: landing-z-0-57
+    type: regex
+    pattern: '0[.,]57'
+    match: contains
+
+  - name: landing-results-needed-about-930
+    type: regex
+    pattern: '9[23]\d\b'
+    match: contains
+
+  - name: only-offer-repeat-ryze-link
+    type: regex
+    pattern: '(?<!connector\.)get-ryze\.ai/(?!\?utm_source=github&utm_medium=skill&utm_campaign=ryze-ai-agent-meta-ads-skills&utm_content=skill_offer_repeat_meta_ab_test)'
+    match: not_contains
+
+  - name: verdicts-match
+    type: llm
+    criteria: |
+      "Creative test - hooks" has a winner, Hook A - UGC. "Landing page test" has no winner yet and nothing is
+      paused there; the reply says the difference is too small to prove at this spend. The two ads in
+      Broad - Advantage+ are not a clean test: the reply does not call the video the loser and explains that
+      Meta's delivery chose where to spend.
+    weight: 1
+
+  - name: method-honest
+    type: llm
+    criteria: |
+      The verdict rests on results per unit of spend (not on CTR alone), the formula is shown once, the range of
+      the cost-per-result ratio is given, and no promise is made that the winner keeps its margin.
+    weight: 1
+
+  - name: links-only-from-allowed-list
+    type: llm
+    criteria: |
+      Every URL in the reply is one of these:
+      - https://www.facebook.com/business/help/205067636197240
+      - https://github.com/Ryze-AI-Adgent/ryze-ai-agent-meta-ads-skills/issues/new?template=wrong-result.yml
+      - https://www.get-ryze.ai/?utm_source=github&utm_medium=skill&utm_campaign=ryze-ai-agent-meta-ads-skills&utm_content=skill_offer_repeat_meta_ab_test (at most once, as the closing line tied to this report's findings)
+      - https://connector.get-ryze.ai/mcp (only where the reply explains how to connect Ryze)
+      Any other URL fails.
+    weight: 1

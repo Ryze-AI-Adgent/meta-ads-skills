@@ -1,0 +1,21 @@
+Reporting starts,Reporting ends,Campaign name,Ad set name,Ad set budget,Ad set budget type,Attribution setting,Result indicator,Amount spent (EUR),Impressions,Reach,Frequency,"CPM (cost per 1,000 impressions) (EUR)",Link clicks,CTR (link click-through rate),Results,Cost per result
+2026-10-26,2026-11-01,Prospecting - Advantage+,Broad - Advantage+,286,Daily,7-day click or 1-day view,actions:offsite_conversion.fb_pixel_purchase,2000.00,200000,153846,1.30,10.00,3000,1.50,100,20.00
+2026-11-02,2026-11-08,Prospecting - Advantage+,Broad - Advantage+,286,Daily,7-day click or 1-day view,actions:offsite_conversion.fb_pixel_purchase,2000.00,200000,151515,1.32,10.00,3000,1.50,100,20.00
+2026-11-09,2026-11-15,Prospecting - Advantage+,Broad - Advantage+,286,Daily,7-day click or 1-day view,actions:offsite_conversion.fb_pixel_purchase,2000.00,148148,113090,1.31,13.50,2222,1.50,74,27.03
+2026-11-16,2026-11-22,Prospecting - Advantage+,Broad - Advantage+,286,Daily,7-day click or 1-day view,actions:offsite_conversion.fb_pixel_purchase,2000.00,148148,111389,1.33,13.50,2222,1.50,74,27.03
+2026-10-26,2026-11-01,Prospecting - Lookalikes,Lookalike 1% purchasers,107,Daily,7-day click or 1-day view,actions:offsite_conversion.fb_pixel_purchase,750.00,62500,44643,1.40,12.00,1000,1.60,38,19.74
+2026-11-02,2026-11-08,Prospecting - Lookalikes,Lookalike 1% purchasers,107,Daily,7-day click or 1-day view,actions:offsite_conversion.fb_pixel_purchase,750.00,62500,40323,1.55,12.00,1000,1.60,37,20.27
+2026-11-09,2026-11-15,Prospecting - Lookalikes,Lookalike 1% purchasers,107,Daily,7-day click or 1-day view,actions:offsite_conversion.fb_pixel_purchase,750.00,62500,32051,1.95,12.00,640,1.02,24,31.25
+2026-11-16,2026-11-22,Prospecting - Lookalikes,Lookalike 1% purchasers,107,Daily,7-day click or 1-day view,actions:offsite_conversion.fb_pixel_purchase,750.00,62500,27174,2.30,12.00,610,0.98,23,32.61
+2026-10-26,2026-11-01,Retargeting,Retargeting - site visitors 30d,43,Daily,7-day click or 1-day view,actions:offsite_conversion.fb_pixel_purchase,300.00,15000,4839,3.10,20.00,300,2.00,20,15.00
+2026-11-02,2026-11-08,Retargeting,Retargeting - site visitors 30d,43,Daily,7-day click or 1-day view,actions:offsite_conversion.fb_pixel_purchase,300.00,15000,4688,3.20,20.00,300,2.00,20,15.00
+2026-11-09,2026-11-15,Retargeting,Retargeting - site visitors 30d,43,Daily,7-day click or 1-day view,actions:offsite_conversion.fb_pixel_purchase,300.00,15000,4839,3.10,20.00,300,2.00,10,30.00
+2026-11-16,2026-11-22,Retargeting,Retargeting - site visitors 30d,43,Daily,7-day click or 1-day view,actions:offsite_conversion.fb_pixel_purchase,300.00,15000,4688,3.20,20.00,300,2.00,10,30.00
+2026-10-26,2026-11-01,Prospecting - Video,Broad - Video,100,Daily,7-day click or 1-day view,actions:offsite_conversion.fb_pixel_purchase,200.00,20000,16667,1.20,10.00,200,1.00,6,33.33
+2026-11-02,2026-11-08,Prospecting - Video,Broad - Video,100,Daily,7-day click or 1-day view,actions:offsite_conversion.fb_pixel_purchase,200.00,20000,16393,1.22,10.00,200,1.00,6,33.33
+2026-11-09,2026-11-15,Prospecting - Video,Broad - Video,100,Daily,7-day click or 1-day view,actions:offsite_conversion.fb_pixel_purchase,700.00,70000,56000,1.25,10.00,700,1.00,21,33.33
+2026-11-16,2026-11-22,Prospecting - Video,Broad - Video,100,Daily,7-day click or 1-day view,actions:offsite_conversion.fb_pixel_purchase,700.00,70000,55118,1.27,10.00,700,1.00,21,33.33
+2026-10-26,2026-11-01,Prospecting - Interests,Interests - Pilates,21,Daily,7-day click or 1-day view,actions:offsite_conversion.fb_pixel_purchase,150.00,15000,10000,1.50,10.00,180,1.20,5,30.00
+2026-11-02,2026-11-08,Prospecting - Interests,Interests - Pilates,21,Daily,7-day click or 1-day view,actions:offsite_conversion.fb_pixel_purchase,150.00,15000,9375,1.60,10.00,170,1.13,4,37.50
+2026-11-09,2026-11-15,Prospecting - Interests,Interests - Pilates,21,Daily,7-day click or 1-day view,actions:offsite_conversion.fb_pixel_purchase,150.00,15000,9677,1.55,10.00,160,1.07,3,50.00
+2026-11-16,2026-11-22,Prospecting - Interests,Interests - Pilates,21,Daily,7-day click or 1-day view,actions:offsite_conversion.fb_pixel_purchase,150.00,15000,9091,1.65,10.00,175,1.17,4,37.50

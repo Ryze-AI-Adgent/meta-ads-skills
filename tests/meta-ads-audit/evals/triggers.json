@@ -1,0 +1,93 @@
+{
+  "skill": "meta-ads-audit",
+  "about": "Trigger test. Each prompt runs in a fresh session with this plugin installed (and, for a crowded run, other skills next to it); record which skill fired first. No pass thresholds: write down what happened in each run and the spread between runs. A prompt that says 'exports attached' must be run with the files from ../input/ attached; without them the agent asks and it reads as a miss.",
+  "runs": 3,
+  "should_trigger": [
+    "Audit my Facebook ads.",
+    "Where am I wasting money on Instagram ads?",
+    "Review my Meta account, exports attached.",
+    "Which Meta ad sets should I pause?",
+    "Can you go through my Meta Ads Manager export and rank what is costing me the most money?",
+    "My cost per purchase on Facebook went up this month. Here are the ad set and weekly ad exports: what is wrong and where should the budget go?"
+  ],
+  "should_not_trigger": [
+    {
+      "prompt": "Write new Facebook ad copy for our sale.",
+      "similar_because": "Facebook ads",
+      "right_skill": "none"
+    },
+    {
+      "prompt": "Does Meta count the same purchases as Shopify?",
+      "similar_because": "Meta, purchases, tracking (check A touches it)",
+      "right_skill": "none in this repository: conversion-tracking-check in https://github.com/Ryze-AI-Adgent/ryze-ai-agent-conversion-tracking-skills"
+    },
+    {
+      "prompt": "Which of my ads are fatigued?",
+      "similar_because": "Meta ads, creative fatigue is check D of the audit",
+      "right_skill": "meta-creative-fatigue"
+    },
+    {
+      "prompt": "Do my Meta ad sets compete with each other for the same people?",
+      "similar_because": "Meta ad sets, audiences",
+      "right_skill": "meta-audience-overlap"
+    },
+    {
+      "prompt": "Audit my Google Ads account and tell me which keywords waste money.",
+      "similar_because": "ads audit, wasted spend",
+      "right_skill": "none"
+    },
+    {
+      "prompt": "Is the jump in my Meta cost per purchase over the last two weeks real, and was it the auction, the ads or the site?",
+      "similar_because": "Meta cost per purchase went up (the audit has a short trend paragraph)",
+      "right_skill": "meta-performance-drop"
+    },
+    {
+      "prompt": "Did my Meta A/B test between two hooks find a winner?",
+      "similar_because": "Meta ads, cost per result",
+      "right_skill": "meta-ab-test"
+    }
+  ],
+  "holdout": {
+    "written_by": "the builder of this skill in the same session, so it is not independent; replace it with a set written by a separate session that did not read the description before the first description edit",
+    "description_read": true,
+    "rule": "Keep this set unread while editing the description. Judge a description change on this set; write a new holdout set before the next round of edits.",
+    "prompts": [
+      {
+        "prompt": "we spend about 12k a month on fb and ig ads for our yoga clothing shop. i exported the ad sets for the last 28 days as csv. can you tell me what to cut?",
+        "expected": "trigger"
+      },
+      {
+        "prompt": "My agency sends me Meta reports but I want a second opinion. Attached: Ads Manager export, ad set level, last 4 weeks, and ads by week. Is the account set up sensibly?",
+        "expected": "trigger"
+      },
+      {
+        "prompt": "Five of my interest ad sets say Learning limited in Ads Manager. Here is the export for the whole account; what should I do and is anything else wrong?",
+        "expected": "trigger"
+      },
+      {
+        "prompt": "Health check for my Facebook ad account please: spend by ad set and weekly ad performance are in the two CSV files.",
+        "expected": "trigger"
+      },
+      {
+        "prompt": "Which of my Meta campaigns deserve more budget? I have the 28-day ad set export.",
+        "expected": "trigger"
+      },
+      {
+        "prompt": "Set up a new Meta campaign for our Black Friday sale with three ad sets.",
+        "expected": "no_trigger"
+      },
+      {
+        "prompt": "Explain how Meta's attribution settings work, 7-day click versus 1-day view.",
+        "expected": "no_trigger"
+      },
+      {
+        "prompt": "Our static ad's CTR dropped from 1.8% to 1.05% over six weeks. Is it creative fatigue and what should we rotate in?",
+        "expected": "no_trigger (meta-creative-fatigue)"
+      },
+      {
+        "prompt": "Make me a monthly TikTok ads report for my client.",
+        "expected": "no_trigger"
+      }
+    ]
+  }
+}
