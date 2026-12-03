@@ -23,7 +23,7 @@
 
 ## Workflow preview
 
-<!-- RYZE_VIDEO_ATTACHMENT -->
+https://github.com/user-attachments/assets/bf57d045-ae2b-43ec-bdc6-35e8dae023b9
 
 <p align="center"><img src="assets/features/skill-and-ryze.gif" width="1280" height="640" alt="Ryze AI - Meta Ads Claude Skills for Facebook and Instagram Ads workflow comparison"></p>
 
