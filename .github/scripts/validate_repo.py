@@ -12,7 +12,8 @@ Modes:
     --base <ref>     pull request mode: if skills/ changed since <ref>, the version in
                      .claude-plugin/plugin.json must differ from <ref> and CHANGELOG.md must change
     --check-links    only open every external link (timeout, retries); exit 1 if any is broken.
-                     Skips tests/*/evals/ (regexes, invented probe links), text inside LIVE/CHECK markers
+                     Skips tests/*/evals/ (regexes, invented probe links), .github/fixtures/ and .github/animation/
+                     (deliberately bad or example addresses), text inside LIVE/CHECK markers
                      and links starting with any --skip-prefix
     --summary <file> also append a Markdown summary (markers, warnings, errors) to <file>
 
@@ -837,8 +838,8 @@ MARKER_SPAN_RE = re.compile(r"\{\{\s*(?:LIVE|CHECK):.*?\}\}", re.S)
 def check_links(root, files, timeout, retries, summary, skip_prefixes=()):
     seen, skipped = {}, 0
     for f in files:
-        # eval files hold regular expressions and deliberately invented addresses, not links
-        if f == SELF_REL or f.startswith(".github/") or re.match(r"tests/[^/]+/evals/", f):
+        # eval, fixture and animation files hold regular expressions and deliberately invented addresses, not links
+        if f == SELF_REL or f.startswith((".github/fixtures/", ".github/animation/")) or re.match(r"tests/[^/]+/evals/", f):
             continue
         text = MARKER_SPAN_RE.sub(lambda m: "\n" * m.group(0).count("\n"), read_text(root, f) or "")
         for n, line in enumerate(text.split("\n"), 1):
